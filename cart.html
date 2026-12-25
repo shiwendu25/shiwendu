@@ -4,7 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping Cart - SS Tools Hub</title>
+    <meta property="og:title" content="Shopping Cart - SS Tools Hub">
+    <meta property="og:description" content="Review your selected Excel VBA tools, apply coupon codes and check out securely — SS Tools Hub.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/cart.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta property="og:site_name" content="SS Tools Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Shopping Cart - SS Tools Hub">
+    <meta name="twitter:description" content="Review your selected Excel VBA tools, apply coupon codes and check out securely — SS Tools Hub.">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <meta name="description" content="Review your selected Excel VBA tools, apply coupon codes and check out securely — SS Tools Hub.">
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -37,10 +54,10 @@
                 <i class="fab fa-whatsapp"></i> WhatsApp
             </a></li>
         </ul>
-        <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
             <i class="fas fa-moon"></i>
         </button>
-        <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
     </div>
 </nav>
 
@@ -58,6 +75,7 @@
 <footer class="footer">
     <div class="container">
         <div class="footer-bottom" style="border-top: none;">
+            <a href="stats.html" class="visitor-badge" title="Visitor stats"><i class="fas fa-chart-line"></i> Visitor Stats</a>
             <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
         </div>
     </div>
@@ -219,5 +237,6 @@ window.addEventListener('scroll', () => {
 });
 </script>
 
+<script src="site.js"></script>
 </body>
 </html>

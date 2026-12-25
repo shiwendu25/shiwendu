@@ -4,9 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - SS Tools Hub | Excel Tips, Tutorials & Insights</title>
+    <meta property="og:title" content="Blog - SS Tools Hub | Excel Tips, Tutorials & Insights">
+    <meta property="og:description" content="Learn Excel automation, VBA tips, GST reconciliation tutorials, and business productivity insights from SS Tools Hub.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/blog.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta property="og:site_name" content="SS Tools Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Blog - SS Tools Hub | Excel Tips, Tutorials & Insights">
+    <meta name="twitter:description" content="Learn Excel automation, VBA tips, GST reconciliation tutorials, and business productivity insights from SS Tools Hub.">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
     <meta name="description" content="Learn Excel automation, VBA tips, GST reconciliation tutorials, and business productivity insights from SS Tools Hub.">
     
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -35,6 +51,7 @@
         <ul class="nav-menu" id="navMenu">
             <li><a href="index.html">Home</a></li>
             <li><a href="tools.html">Tools</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
             <li><a href="services.html">Services</a></li>
             <li><a href="blog.html" class="active">Blog</a></li>
             <li><a href="cart.html" class="nav-cart-link">
@@ -45,10 +62,10 @@
                 <i class="fab fa-whatsapp"></i> WhatsApp
             </a></li>
         </ul>
-        <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
             <i class="fas fa-moon"></i>
         </button>
-        <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
     </div>
 </nav>
 
@@ -70,12 +87,12 @@
         
         <!-- BLOG CATEGORIES -->
         <div class="blog-categories">
-            <button class="filter-btn active" onclick="filterBlogCategory('all', this)">📚 All Articles</button>
-            <button class="filter-btn" onclick="filterBlogCategory('Excel Tips', this)">💡 Excel Tips</button>
-            <button class="filter-btn" onclick="filterBlogCategory('VBA Tutorial', this)">🛠️ VBA Tutorial</button>
-            <button class="filter-btn" onclick="filterBlogCategory('GST & Tax', this)">📊 GST & Tax</button>
-            <button class="filter-btn" onclick="filterBlogCategory('Business', this)">💼 Business</button>
-            <button class="filter-btn" onclick="filterBlogCategory('Automation', this)">⚡ Automation</button>
+            <button class="filter-btn active" onclick="filterBlogCategory('all', this)"><i class="fas fa-newspaper"></i> All Articles</button>
+            <button class="filter-btn" onclick="filterBlogCategory('Excel Tips', this)"><i class="fas fa-lightbulb"></i> Excel Tips</button>
+            <button class="filter-btn" onclick="filterBlogCategory('VBA Tutorial', this)"><i class="fas fa-code"></i> VBA Tutorial</button>
+            <button class="filter-btn" onclick="filterBlogCategory('GST & Tax', this)"><i class="fas fa-file-invoice-dollar"></i> GST & Tax</button>
+            <button class="filter-btn" onclick="filterBlogCategory('Business', this)"><i class="fas fa-briefcase"></i> Business</button>
+            <button class="filter-btn" onclick="filterBlogCategory('Automation', this)"><i class="fas fa-bolt"></i> Automation</button>
         </div>
     </div>
 </section>
@@ -103,7 +120,7 @@
         <!-- NEWSLETTER -->
         <div class="newsletter-section">
             <div class="newsletter-content">
-                <h2>📧 Get Weekly Excel Tips!</h2>
+                <h2><i class="fas fa-envelope heading-icon"></i>Get Weekly Excel Tips!</h2>
                 <p>Subscribe to our newsletter and receive expert Excel tips, tutorials & exclusive discounts!</p>
                 <form onsubmit="subscribeNewsletter(event)" class="newsletter-form">
                     <input type="email" id="newsletterEmail" placeholder="Your email address" required>
@@ -136,6 +153,7 @@
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="tools.html">Tools</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
                     <li><a href="services.html">Services</a></li>
                     <li><a href="blog.html">Blog</a></li>
                 </ul>
@@ -195,5 +213,6 @@ window.addEventListener('scroll', () => {
 });
 </script>
 
+<script src="site.js"></script>
 </body>
 </html>

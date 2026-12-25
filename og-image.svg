@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#667eea"/>
+      <stop offset="1" stop-color="#764ba2"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f2f0ff"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="rgba(255,255,255,.35)"/>
+      <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1020" cy="90" r="260" fill="url(#glow1)"/>
+  <circle cx="120" cy="560" r="220" fill="url(#glow1)"/>
+  <circle cx="1130" cy="520" r="140" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/>
+  <circle cx="90" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/>
+
+  <!-- floating mini cards -->
+  <g transform="translate(880,180) rotate(6)">
+    <rect width="230" height="120" rx="18" fill="url(#card)" opacity="0.96"/>
+    <rect x="20" y="24" width="120" height="14" rx="7" fill="#667eea"/>
+    <rect x="20" y="52" width="190" height="10" rx="5" fill="#d9d4f2"/>
+    <rect x="20" y="72" width="150" height="10" rx="5" fill="#d9d4f2"/>
+    <rect x="20" y="92" width="90" height="10" rx="5" fill="#764ba2"/>
+  </g>
+  <g transform="translate(920,360) rotate(-5)">
+    <rect width="200" height="130" rx="18" fill="url(#card)" opacity="0.96"/>
+    <rect x="22" y="86" width="26" height="30" rx="5" fill="#667eea"/>
+    <rect x="58" y="66" width="26" height="50" rx="5" fill="#764ba2"/>
+    <rect x="94" y="44" width="26" height="72" rx="5" fill="#667eea"/>
+    <rect x="130" y="26" width="26" height="90" rx="5" fill="#f093fb"/>
+    <rect x="22" y="22" width="90" height="10" rx="5" fill="#d9d4f2"/>
+  </g>
+
+  <!-- logo -->
+  <g transform="translate(90,84)">
+    <rect width="110" height="110" rx="26" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" stroke-width="3"/>
+    <text x="55" y="74" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="50" font-weight="800" fill="#ffffff" letter-spacing="2">SS</text>
+  </g>
+  <text x="226" y="132" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="800" fill="#ffffff">Tools Hub</text>
+  <text x="228" y="172" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="600" fill="rgba(255,255,255,.85)">Premium Excel VBA Tools</text>
+
+  <!-- headline -->
+  <text x="90" y="330" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#ffffff">Transform Your</text>
+  <text x="90" y="404" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="800" fill="#ffe27a">Excel Workflow</text>
+  <text x="90" y="450" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="600" fill="rgba(255,255,255,.92)">Save 10+ hours every week</text>
+  <text x="90" y="494" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="600" fill="rgba(255,255,255,.92)">with one-click automation</text>
+
+  <!-- chips -->
+  <g transform="translate(90,520)" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">
+    <rect width="250" height="58" rx="29" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+    <text x="125" y="38" text-anchor="middle" fill="#ffffff">8+ Premium Tools</text>
+    <rect x="270" width="260" height="58" rx="29" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+    <text x="400" y="38" text-anchor="middle" fill="#ffffff">Instant Delivery</text>
+    <rect x="550" width="270" height="58" rx="29" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+    <text x="685" y="38" text-anchor="middle" fill="#ffffff">500+ Customers</text>
+  </g>
+
+  <!-- domain -->
+  <text x="1140" y="590" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#ffffff">sstoolshub.in</text>
+</svg>
