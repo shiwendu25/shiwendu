@@ -3307,3 +3307,33 @@ body.dark-mode .stats-bar-value,
 body.dark-mode .visit-value,
 body.dark-mode .visit-label { color: #a0aec0; }
 body.dark-mode .stats-error { background: #2d1b1b; border-color: #742a2a; color: #feb2b2; }
+
+/* --- Stats iframe fallback (CORS-safe live dashboard) --- */
+.stats-iframe-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 30px;
+}
+.stats-iframe-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.stats-iframe-card h2 i { color: var(--primary); }
+.stats-iframe-card iframe {
+    width: 100%;
+    height: 720px;
+    border: 0;
+    border-radius: 14px;
+    background: #f7fafc;
+}
+body.dark-mode .stats-iframe-card { background: #1e293b; }
+body.dark-mode .stats-iframe-card iframe { background: #0f172a; }
+@media (max-width: 600px) {
+    .stats-iframe-card iframe { height: 560px; }
+}

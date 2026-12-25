@@ -7,21 +7,17 @@
 // --------------------------------------------
 // 1) VISITOR COUNTER (LibreCounter)
 // Free, no signup, privacy-friendly (no cookies).
-// Every page shows a live counter badge in the footer.
+// Uses the explicit /count endpoint (no referrer needed -> always works).
+// Stats page on this site: stats.html
 // Full dashboard: https://librecounter.org/sstoolshub.in/show
-// Owner stats page on this site: stats.html
 // --------------------------------------------
-function initVisitorCounter() {
-    // Footer badge already counts. If a page has no badge (e.g. success page),
-    // add a hidden counting pixel so the visit is still recorded.
-    if (document.querySelector('img[data-lc]')) return;
-    const img = document.createElement('img');
-    img.src = 'https://librecounter.org/counter.svg';
-    img.alt = '';
-    img.setAttribute('data-lc', '1');
-    img.referrerPolicy = 'unsafe-url';
-    img.style.display = 'none';
-    document.body.appendChild(img);
+function pingCounter() {
+    try {
+        const url = 'https://librecounter.org/count?url=' + encodeURIComponent(location.href) +
+                    '&userAgent=' + encodeURIComponent(navigator.userAgent);
+        // no-cors: fire-and-forget; the server records the visit regardless
+        fetch(url, { mode: 'no-cors', keepalive: true }).catch(function () { /* ignore */ });
+    } catch (e) { /* ignore */ }
 }
 
 // --------------------------------------------
@@ -185,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function () {
     autoMarkReveal();
     initReveal();
     initTilt();
-    initVisitorCounter();
+    pingCounter();
     initAnalytics();
     hookCommerceEvents();
     hookStaggeredFilters();
