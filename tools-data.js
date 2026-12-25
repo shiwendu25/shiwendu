@@ -11,7 +11,7 @@ const CURRENT_OFFER = {
     enabled: true,
     title: "🔥 FLASH SALE - 20% OFF",
     description: "Limited time offer! Use code FLASH20",
-    endDate: "2026-09-30 T 23:59:59",
+    endDate: "2026-12-31T23:59:59",
     couponCode: "FLASH20",
     discountPercent: 20
 };
@@ -208,8 +208,8 @@ const toolsData = [
         icon: "fas fa-magic",
         gradient: "linear-gradient(135deg, #667eea 0%, #f093fb 100%)",
         image: null,
-        oldPrice: 9999*,
-        newPrice: 6999*,
+        oldPrice: 9999,
+        newPrice: 6999,
         rating: 5,
         reviews: 45,
         badge: "CUSTOM",
