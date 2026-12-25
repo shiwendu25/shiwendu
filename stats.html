@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Stats - SS Tools Hub</title>
+    <meta name="description" content="Live visitor statistics for SS Tools Hub — total visits, daily traffic and popular pages.">
+    <meta property="og:title" content="Visitor Stats - SS Tools Hub">
+    <meta property="og:description" content="Live visitor statistics for SS Tools Hub.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/stats.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="bg-animation">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+</div>
+
+<div class="top-offer-bar">
+    <div class="container">
+        <span>🎉 <strong>FLASH SALE!</strong> Use code <strong>FLASH20</strong> for 20% OFF • Limited Time!</span>
+    </div>
+</div>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="index.html" class="logo">
+            <div class="logo-box"><span>SS</span></div>
+            <div class="logo-text">
+                <span class="brand">Tools Hub</span>
+                <span class="tagline">Premium Excel Tools</span>
+            </div>
+        </a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="index.html#pricing">Pricing</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#reviews">Reviews</a></li>
+            <li><a href="cart.html" class="nav-cart-link">
+                <i class="fas fa-shopping-cart"></i> Cart
+                <span class="nav-cart-badge">0</span>
+            </a></li>
+            <li><a href="https://wa.me/919038338852" class="btn-nav">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a></li>
+        </ul>
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+
+<section class="tools-page-header">
+    <div class="container">
+        <div class="hero-badge" style="margin: 0 auto 24px; display: inline-flex;">
+            <span class="pulse"></span>
+            <span><i class="fas fa-chart-line"></i> Live Visitor Statistics</span>
+        </div>
+        <h1>Site <span class="gradient-text">Visitor Stats</span></h1>
+        <p>Real-time traffic for sstoolshub.in — powered by privacy-friendly analytics (no cookies)</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 20px;">
+    <div class="container">
+
+        <div class="stats-loading" id="statsLoading">
+            <i class="fas fa-spinner fa-spin"></i> Loading live stats…
+        </div>
+
+        <div class="stats-error" id="statsError" style="display:none;">
+            <i class="fas fa-triangle-exclamation"></i>
+            <p>Live data couldn't be loaded right now.</p>
+            <a href="https://librecounter.org/sstoolshub.in/show" class="btn btn-primary" target="_blank" rel="noopener">
+                <i class="fas fa-chart-pie"></i> Open Full Live Dashboard
+            </a>
+        </div>
+
+        <div class="stats-grid" id="statsGrid" style="display:none;">
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);"><i class="fas fa-eye"></i></div>
+                <div class="stat-card-body">
+                    <span class="stat-card-value" id="statTotal">—</span>
+                    <span class="stat-card-label">Total Visits (all time)</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-card-body">
+                    <span class="stat-card-value" id="stat30">—</span>
+                    <span class="stat-card-label">Visits — Last 30 Days</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"><i class="fas fa-sun"></i></div>
+                <div class="stat-card-body">
+                    <span class="stat-card-value" id="statToday">—</span>
+                    <span class="stat-card-label">Visits Today</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);"><i class="fas fa-trophy"></i></div>
+                <div class="stat-card-body">
+                    <span class="stat-card-value" id="statPeak">—</span>
+                    <span class="stat-card-label">Best Day (30 days)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-chart-card" id="statsChartCard" style="display:none;">
+            <h2><i class="fas fa-chart-column"></i> Daily Visits — Last 30 Days</h2>
+            <div class="stats-chart" id="statsChart"></div>
+            <div class="stats-chart-footer">
+                <span><i class="fas fa-circle" style="color: var(--primary); font-size: 10px;"></i> visits per day</span>
+            </div>
+        </div>
+
+        <div class="stats-dashboard-cta">
+            <div class="stats-cta-inner">
+                <h2><i class="fas fa-globe"></i> Full Analytics Dashboard</h2>
+                <p>Breakdown by page, country, browser, device and operating system — updated live.</p>
+                <a href="https://librecounter.org/sstoolshub.in/show" class="btn btn-primary btn-large" target="_blank" rel="noopener">
+                    <i class="fas fa-arrow-up-right-from-square"></i> Open Live Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="stats-note">
+            <i class="fas fa-shield-alt"></i>
+            Stats are collected by <strong>LibreCounter</strong> — open-source, GDPR-compliant analytics.
+            No cookies, no personal data stored, completely free.
+        </div>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="index.html" class="logo">
+                    <div class="logo-box"><span>SS</span></div>
+                    <div class="logo-text"><span class="brand">Tools Hub</span></div>
+                </a>
+                <p class="footer-desc">Premium Excel VBA tools. Made with ❤️ in India.</p>
+                <div class="social-links">
+                    <a href="https://wa.me/919038338852"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:shiwendu@zohomail.in"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="tools.html">All Tools</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
+                    <li><a href="cart.html">Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="tools.html">File Management</a></li>
+                    <li><a href="tools.html">GST &amp; Taxation</a></li>
+                    <li><a href="tools.html">Data Tools</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul class="contact-info">
+                    <li><i class="fas fa-envelope"></i> <a href="mailto:shiwendu@zohomail.in">shiwendu@zohomail.in</a></li>
+                    <li><i class="fas fa-phone"></i> <a href="tel:+919038338852">+91 9038338852</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <a class="visitor-badge" href="https://librecounter.org/sstoolshub.in/show" target="_blank" rel="noopener" title="Live visitor stats">
+                <img src="https://librecounter.org/counter.svg" data-lc="1" referrerpolicy="unsafe-url" alt="Live visitor counter">
+            </a>
+            <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/919038338852" class="whatsapp-float" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+    <span class="float-text">Chat with us</span>
+</a>
+
+<script src="site.js"></script>
+<script>
+function toggleMenu() {
+    document.getElementById('navMenu').classList.toggle('active');
+}
+
+window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+});
+
+// ---- Load live stats from LibreCounter ----
+async function loadStats() {
+    const loading = document.getElementById('statsLoading');
+    const errorBox = document.getElementById('statsError');
+    const grid = document.getElementById('statsGrid');
+    const chartCard = document.getElementById('statsChartCard');
+    try {
+        const res = await fetch('https://librecounter.org/sstoolshub.in/siteStats?days=30');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        const norm = (d) => {
+            if (Array.isArray(d)) return { day: String(d[0] || ''), count: Number(d[1] || 0) };
+            return {
+                day: String(d.day || d.date || d.key || ''),
+                count: Number(d.count ?? d.visits ?? d.value ?? d.total ?? 0)
+            };
+        };
+        const days = (Array.isArray(data.byDay) ? data.byDay : []).map(norm);
+        const total = Number(data.total ?? days.reduce((s, d) => s + d.count, 0));
+        const sum30 = days.reduce((s, d) => s + d.count, 0);
+        const todayISO = new Date().toISOString().slice(0, 10);
+        const todayEntry = days.find(d => d.day.slice(0, 10) === todayISO);
+        const peak = days.reduce((m, d) => d.count > m.count ? d : m, { day: '', count: 0 });
+
+        document.getElementById('statTotal').textContent = total.toLocaleString('en-IN');
+        document.getElementById('stat30').textContent = sum30.toLocaleString('en-IN');
+        document.getElementById('statToday').textContent = (todayEntry ? todayEntry.count : 0).toLocaleString('en-IN');
+        document.getElementById('statPeak').textContent = peak.count > 0
+            ? peak.count.toLocaleString('en-IN') + ' (' + peak.day.slice(5) + ')'
+            : '—';
+
+        // bar chart
+        const chart = document.getElementById('statsChart');
+        if (days.length) {
+            const max = Math.max(...days.map(d => d.count), 1);
+            chart.innerHTML = days.map(d => {
+                const h = Math.max(4, Math.round((d.count / max) * 100));
+                const label = d.day.slice(5).replace('-', '/');
+                return '<div class="visit-col" title="' + d.day + ': ' + d.count + ' visits">' +
+                       '<span class="visit-value">' + d.count + '</span>' +
+                       '<div class="visit-bar" style="height:' + h + '%"></div>' +
+                       '<span class="visit-label">' + label + '</span></div>';
+            }).join('');
+        } else {
+            chart.innerHTML = '<p class="stats-empty">No visits recorded yet — they will appear here as soon as visitors arrive. <i class="fas fa-rocket"></i></p>';
+        }
+
+        loading.style.display = 'none';
+        grid.style.display = 'grid';
+        chartCard.style.display = 'block';
+    } catch (e) {
+        loading.style.display = 'none';
+        errorBox.style.display = 'block';
+    }
+}
+loadStats();
+</script>
+
+</body>
+</html>

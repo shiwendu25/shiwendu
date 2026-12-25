@@ -4,7 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Tools - SS Tools Hub | Premium Excel VBA Tools</title>
+    <meta property="og:title" content="All Tools - SS Tools Hub | Premium Excel VBA Tools">
+    <meta property="og:description" content="Browse all 8+ premium Excel VBA tools — file management, GST reconciliation, invoicing, email automation & more. Instant delivery on WhatsApp.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/tools.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta property="og:site_name" content="SS Tools Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="All Tools - SS Tools Hub | Premium Excel VBA Tools">
+    <meta name="twitter:description" content="Browse all 8+ premium Excel VBA tools — file management, GST reconciliation, invoicing, email automation & more. Instant delivery on WhatsApp.">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <meta name="description" content="Browse all 8+ premium Excel VBA tools — file management, GST reconciliation, invoicing, email automation & more. Instant delivery on WhatsApp.">
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -46,10 +63,10 @@
                 <i class="fab fa-whatsapp"></i> WhatsApp
             </a></li>
         </ul>
-        <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
             <i class="fas fa-moon"></i>
         </button>
-        <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
     </div>
 </nav>
 
@@ -57,7 +74,7 @@
     <div class="container">
         <div class="hero-badge" style="margin: 0 auto 24px; display: inline-flex;">
             <span class="pulse"></span>
-            <span>🎯 Premium Tools Available</span>
+            <span><i class="fas fa-bullseye"></i> Premium Tools Available</span>
         </div>
         <h1>All Our <span class="gradient-text">Premium Tools</span></h1>
         <p>Browse our complete collection of professional Excel VBA automation tools</p>
@@ -65,19 +82,19 @@
         <div class="search-section">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Search tools..." onkeyup="filterTools()">
+                <input type="text" id="searchInput" aria-label="Search tools" placeholder="Search tools..." onkeyup="filterTools()">
             </div>
         </div>
         
         <div class="category-filters">
-            <button class="filter-btn active" onclick="filterCategory('all', this)">🎯 All Tools</button>
-            <button class="filter-btn" onclick="filterCategory('File Management', this)">📁 File Management</button>
-            <button class="filter-btn" onclick="filterCategory('Accounting &amp; Finance', this)">🧮 Accounting &amp; Finance</button>
-            <button class="filter-btn" onclick="filterCategory('Data Tools', this)">💾 Data Tools</button>
-            <button class="filter-btn" onclick="filterCategory('Email Tools', this)">📧 Email Tools</button>
-            <button class="filter-btn" onclick="filterCategory('GST &amp; Taxation', this)">🧾 GST &amp; Taxation</button>
-            <button class="filter-btn" onclick="filterCategory('Business', this)">💼 Business</button>
-            <button class="filter-btn" onclick="filterCategory('Custom Solutions', this)">✨ Custom Solutions</button>
+            <button class="filter-btn active" onclick="filterCategory('all', this)"><i class="fas fa-border-all"></i> All Tools</button>
+            <button class="filter-btn" onclick="filterCategory('File Management', this)"><i class="fas fa-folder-tree"></i> File Management</button>
+            <button class="filter-btn" onclick="filterCategory('Accounting &amp; Finance', this)"><i class="fas fa-calculator"></i> Accounting &amp; Finance</button>
+            <button class="filter-btn" onclick="filterCategory('Data Tools', this)"><i class="fas fa-database"></i> Data Tools</button>
+            <button class="filter-btn" onclick="filterCategory('Email Tools', this)"><i class="fas fa-envelope-open-text"></i> Email Tools</button>
+            <button class="filter-btn" onclick="filterCategory('GST &amp; Taxation', this)"><i class="fas fa-file-invoice-dollar"></i> GST &amp; Taxation</button>
+            <button class="filter-btn" onclick="filterCategory('Business', this)"><i class="fas fa-briefcase"></i> Business</button>
+            <button class="filter-btn" onclick="filterCategory('Custom Solutions', this)"><i class="fas fa-wand-magic-sparkles"></i> Custom Solutions</button>
         </div>
         
         <p class="results-count">Showing <strong id="resultsCount">8</strong> tools</p>
@@ -89,7 +106,7 @@
         <div class="tools-grid" id="toolsGrid"></div>
         
         <div class="custom-tool-section">
-            <h2>✨ Need a Custom Tool?</h2>
+            <h2><i class="fas fa-wand-magic-sparkles heading-icon"></i>Need a Custom Tool?</h2>
             <p>Can't find what you're looking for? We build custom Excel VBA tools tailored to your needs!</p>
             <a href="https://wa.me/919038338852?text=Hi%20Shiwendu,%20I%20need%20a%20custom%20Excel%20tool" class="btn btn-glass btn-large">
                 <i class="fab fa-whatsapp"></i> Request Custom Tool
@@ -117,6 +134,7 @@
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="tools.html">All Tools</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
                     <li><a href="cart.html">Cart</a></li>
                 </ul>
             </div>
@@ -124,7 +142,7 @@
                 <h4>Categories</h4>
                 <ul>
                     <li><a href="tools.html">File Management</a></li>
-                    <li><a href="tools.html">Analytics</a></li>
+                    <li><a href="tools.html">GST &amp; Taxation</a></li>
                     <li><a href="tools.html">Data Tools</a></li>
                 </ul>
             </div>
@@ -137,6 +155,7 @@
             </div>
         </div>
         <div class="footer-bottom">
+            <a class="visitor-badge" href="https://librecounter.org/sstoolshub.in/show" target="_blank" rel="noopener" title="Live visitor stats"><img src="https://librecounter.org/counter.svg" data-lc="1" referrerpolicy="unsafe-url" alt="Live visitor counter"></a>
             <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
         </div>
     </div>
@@ -165,5 +184,6 @@ window.addEventListener('scroll', () => {
 });
 </script>
 
+<script src="site.js"></script>
 </body>
 </html>

@@ -4,9 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Professional Services - SS Tools Hub | GST, TDS, ITR, PF</title>
+    <meta property="og:title" content="Professional Services - SS Tools Hub | GST, TDS, ITR, PF">
+    <meta property="og:description" content="Professional accounting, taxation & finance services by qualified experts. GST filing, TDS returns, ITR, PF withdrawal, company registration.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/services.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta property="og:site_name" content="SS Tools Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Professional Services - SS Tools Hub | GST, TDS, ITR, PF">
+    <meta name="twitter:description" content="Professional accounting, taxation & finance services by qualified experts. GST filing, TDS returns, ITR, PF withdrawal, company registration.">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
     <meta name="description" content="Professional accounting, taxation & finance services by qualified experts. GST filing, TDS returns, ITR, PF withdrawal, company registration.">
     
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -48,10 +64,10 @@
                 <i class="fab fa-whatsapp"></i> WhatsApp
             </a></li>
         </ul>
-        <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
             <i class="fas fa-moon"></i>
         </button>
-        <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
     </div>
 </nav>
 
@@ -59,7 +75,7 @@
     <div class="container">
         <div class="hero-badge" style="margin: 0 auto 24px; display: inline-flex;">
             <span class="pulse"></span>
-            <span>🎯 Professional Services by Qualified Experts</span>
+            <span><i class="fas fa-bullseye"></i> Professional Services by Qualified Experts</span>
         </div>
         <h1>Accounting & <span class="gradient-text">Taxation Services</span></h1>
         <p>Complete one-stop solution for all your GST, TDS, Income Tax, PF & Compliance needs</p>
@@ -88,7 +104,7 @@
 <section class="section" style="padding-top: 20px;">
     <div class="container">
         <div class="section-header">
-            <span class="section-badge">💼 Professional Services</span>
+            <span class="section-badge"><i class="fas fa-briefcase"></i> Professional Services</span>
             <h2 class="section-title">Choose Your <span class="gradient-text">Service</span></h2>
             <p class="section-subtitle">All services delivered by qualified Chartered Accountants & Tax Experts</p>
         </div>
@@ -96,7 +112,7 @@
         <div class="tools-grid" id="servicesGrid"></div>
         
         <div class="custom-tool-section">
-            <h2>📞 Need Consultation?</h2>
+            <h2><i class="fas fa-phone heading-icon"></i>Need Consultation?</h2>
             <p>Talk to our experts for personalized advice on your business compliance needs!</p>
             <a href="https://wa.me/919038338852?text=Hi%20Shiwendu,%20I%20need%20consultation%20for%20my%20business" class="btn btn-glass btn-large">
                 <i class="fab fa-whatsapp"></i> Free Consultation
@@ -109,7 +125,7 @@
 <section class="section bg-gradient">
     <div class="container">
         <div class="section-header">
-            <span class="section-badge">✨ Why Choose Us</span>
+            <span class="section-badge"><i class="fas fa-wand-magic-sparkles"></i> Why Choose Us</span>
             <h2 class="section-title">Trusted by <span class="gradient-text">Businesses</span></h2>
             <p class="section-subtitle">Professional services with guaranteed quality</p>
         </div>
@@ -180,6 +196,7 @@
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="tools.html">All Tools</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
                     <li><a href="services.html">Services</a></li>
                     <li><a href="cart.html">Cart</a></li>
                 </ul>
@@ -202,6 +219,7 @@
             </div>
         </div>
         <div class="footer-bottom">
+            <a class="visitor-badge" href="https://librecounter.org/sstoolshub.in/show" target="_blank" rel="noopener" title="Live visitor stats"><img src="https://librecounter.org/counter.svg" data-lc="1" referrerpolicy="unsafe-url" alt="Live visitor counter"></a>
             <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
         </div>
     </div>
@@ -225,5 +243,6 @@ window.addEventListener('scroll', () => {
 });
 </script>
 
+<script src="site.js"></script>
 </body>
 </html>
