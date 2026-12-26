@@ -22,6 +22,12 @@ const FIREBASE_CONFIG = {
 // ---------- ADMIN ACCOUNTS (emails allowed into admin.html) ----------
 const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
 
+// Demo-mode admin password: works ONLY while Firebase is not configured yet
+// (accounts then live in each visitor's own browser). Change it any time —
+// the new password takes effect on next login. In cloud mode this constant
+// is ignored; the real admin password is the one set in Firebase Authentication.
+const ADMIN_DEMO_PASSWORD = "TKJQ2bC4BRLVCXcT";
+
 // ---------- Firebase SDK (loaded only in cloud mode) ----------
 const FIREBASE_SDK_URLS = [
     "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
@@ -139,6 +145,28 @@ window.Auth = (function () {
     // ==================================================
     // DEMO BACKEND (localStorage - per device)
     // ==================================================
+    // Pre-created admin account for demo mode, so the site owner can sign in
+    // to admin.html immediately (no register step). Runs once per page load
+    // and keeps the stored hash in sync with ADMIN_DEMO_PASSWORD. If the
+    // admin email was registered manually before, that account is left alone.
+    let demoAdminReady = null;
+    function ensureDemoAdmin() {
+        if (demoAdminReady) return demoAdminReady;
+        const adminEmail = String(ADMIN_EMAILS[0] || "").toLowerCase();
+        demoAdminReady = hashPassword(adminEmail, ADMIN_DEMO_PASSWORD).then(function (hash) {
+            const users = storeGet("ssUsers", []);
+            const existing = users.find(u => u.email === adminEmail);
+            if (!existing) {
+                users.push({ uid: "local-admin", name: "Shiwendu", email: adminEmail, hash: hash, builtin: true, createdAtMs: Date.now() });
+                storeSet("ssUsers", users);
+            } else if (existing.builtin && existing.hash !== hash) {
+                existing.hash = hash;
+                storeSet("ssUsers", users);
+            }
+        }).catch(function () { /* storage unavailable: demo admin unavailable */ });
+        return demoAdminReady;
+    }
+
     const demo = {
         register: function (name, email, password) {
             email = validate(name, email, password, true);
@@ -267,6 +295,10 @@ window.Auth = (function () {
 
     function backend() { return configured() ? cloud : demo; }
 
+    function demoReady() {
+        return configured() ? Promise.resolve() : ensureDemoAdmin();
+    }
+
     // ==================================================
     // PUBLIC API
     // ==================================================
@@ -279,11 +311,11 @@ window.Auth = (function () {
         // validate() throws synchronously on bad input — convert to a rejected
         // promise so page .then().catch() chains always receive the error.
         register: function (name, email, password) {
-            try { return backend().register(name, email, password); }
+            try { return demoReady().then(function () { return backend().register(name, email, password); }); }
             catch (e) { return Promise.reject(e); }
         },
         login: function (email, password) {
-            try { return backend().login(email, password); }
+            try { return demoReady().then(function () { return backend().login(email, password); }); }
             catch (e) { return Promise.reject(e); }
         },
         logout: function () { return backend().logout(); },

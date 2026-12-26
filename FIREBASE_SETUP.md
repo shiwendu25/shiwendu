@@ -8,6 +8,20 @@ Everything is **free** (Firebase free tier is more than enough for this site).
 
 ---
 
+## ✅ Ready now — demo-mode admin login (no setup needed)
+
+| Item | Value |
+|---|---|
+| Admin page | `sstoolshub.in/admin.html` |
+| Admin email | `shiwendu@zohomail.in` |
+| Admin password | In `auth.js` → `ADMIN_DEMO_PASSWORD` (change it there anytime) |
+
+- Open `admin.html` and login with the email + password above — no register step needed.
+- In demo mode, accounts and orders live in **each visitor's own browser**, so the panel shows orders placed on that device only.
+- ⚠️ The demo password is only for demo mode. When you finish the Firebase setup below, also create this same email under **Authentication → Users** with a strong password of your choice — that becomes your real cloud admin login.
+
+---
+
 ## What you get after setup
 
 | Feature | Where |
