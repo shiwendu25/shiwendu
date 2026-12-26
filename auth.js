@@ -263,17 +263,19 @@ window.Auth = (function () {
         },
         saveOrder: function (order) {
             return loadSdk().then(function (fb) {
-                return fb.firestore().collection("orders").add(Object.assign({}, order));
-            }).then(function (ref) { return ref.id; })
+                return fb.firestore().collection("orders").doc(order.id)
+                    .set(Object.assign({}, order));
+            }).then(function () { return order.id; })
                .catch(function (e) { throw friendlyError(e.code, e.message); });
         },
         myOrders: function (uid) {
             return loadSdk().then(function (fb) {
                 return fb.firestore().collection("orders")
                     .where("userId", "==", uid)
-                    .orderBy("createdAtMs", "desc")
                     .get();
-            }).then(snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data())))
+            }).then(snap => snap.docs
+                .map(d => Object.assign({}, d.data(), { id: d.id }))
+                .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)))
                .catch(function (e) { throw friendlyError(e.code, e.message); });
         },
         allOrders: function () {
@@ -281,7 +283,7 @@ window.Auth = (function () {
                 return fb.firestore().collection("orders")
                     .orderBy("createdAtMs", "desc")
                     .get();
-            }).then(snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data())))
+            }).then(snap => snap.docs.map(d => Object.assign({}, d.data(), { id: d.id })))
                .catch(function (e) { throw friendlyError(e.code, e.message); });
         },
         setOrderStatus: function (id, status) {
