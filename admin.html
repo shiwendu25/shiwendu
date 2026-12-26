@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - SS Tools Hub</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="bg-animation">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+</div>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="index.html" class="logo">
+            <div class="logo-box"><span>SS</span></div>
+            <div class="logo-text">
+                <span class="brand">Tools Hub</span>
+                <span class="tagline">Premium Excel Tools</span>
+            </div>
+        </a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="account.html"><i class="fas fa-user-circle"></i> Account</a></li>
+            <li><a href="cart.html" class="nav-cart-link">
+                <i class="fas fa-shopping-cart"></i> Cart
+                <span class="nav-cart-badge">0</span>
+            </a></li>
+            <li><a href="https://wa.me/919038338852" class="btn-nav">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a></li>
+        </ul>
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+
+<section class="auth-section">
+    <div class="container">
+
+        <!-- LOGIN / ACCESS GATE -->
+        <div class="auth-card" id="adminGate">
+            <div class="auth-logo">
+                <div class="logo-box"><span>SS</span></div>
+                <h1>Admin <span class="gradient-text">Panel</span></h1>
+                <p>Review &amp; approve customer purchases</p>
+            </div>
+
+            <div class="config-notice" id="configNotice" style="display:none;">
+                <i class="fas fa-info-circle"></i>
+                <span><strong>Demo mode:</strong> cloud backend isn't configured yet — you'll only see orders placed on this device.
+                Follow <code>FIREBASE_SETUP.md</code> to see orders from all customers.</span>
+            </div>
+
+            <div class="auth-error" id="adminError" style="display:none;"></div>
+
+            <form id="adminLoginForm" class="auth-form" novalidate>
+                <div class="auth-field">
+                    <label for="adminEmail"><i class="fas fa-envelope"></i> Admin Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@example.com" autocomplete="email" required>
+                </div>
+                <div class="auth-field">
+                    <label for="adminPassword"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="adminPassword" placeholder="Your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large auth-submit" id="adminBtn">
+                    <i class="fas fa-shield-alt"></i> Login as Admin
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                <a href="login.html">Back to normal login</a>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="admin-panel" id="adminPanel" style="display:none;">
+            <div class="admin-head">
+                <div>
+                    <h1><i class="fas fa-shield-alt"></i> Order Approval Dashboard</h1>
+                    <p id="adminWho"></p>
+                </div>
+                <div class="admin-head-actions">
+                    <button class="btn btn-outline" onclick="loadOrders()"><i class="fas fa-sync"></i> Refresh</button>
+                    <button class="btn btn-primary" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+
+            <div class="admin-stats" id="adminStats">
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);"><i class="fas fa-shopping-bag"></i></div>
+                    <div class="stat-card-body">
+                        <span class="stat-card-value" id="statOrders">0</span>
+                        <span class="stat-card-label">Total Orders</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #f6ad55, #ed8936);"><i class="fas fa-clock"></i></div>
+                    <div class="stat-card-body">
+                        <span class="stat-card-value" id="statPending">0</span>
+                        <span class="stat-card-label">Pending Approval</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #38ef7d, #11998e);"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-card-body">
+                        <span class="stat-card-value" id="statApproved">0</span>
+                        <span class="stat-card-label">Approved</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);"><i class="fas fa-rupee-sign"></i></div>
+                    <div class="stat-card-body">
+                        <span class="stat-card-value" id="statRevenue">₹0</span>
+                        <span class="stat-card-label">Approved Revenue</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-toolbar">
+                <h2><i class="fas fa-list"></i> All Orders</h2>
+                <select id="adminFilter" onchange="renderOrders()" aria-label="Filter orders">
+                    <option value="all">All orders</option>
+                    <option value="pending">Pending only</option>
+                    <option value="approved">Approved only</option>
+                    <option value="rejected">Rejected only</option>
+                </select>
+            </div>
+
+            <div class="orders-loading" id="adminLoading"><i class="fas fa-spinner fa-spin"></i> Loading orders…</div>
+            <div class="orders-list" id="adminOrders" style="display:none;"></div>
+        </div>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-bottom">
+            <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
+        </div>
+    </div>
+</footer>
+
+<script src="tools-data.js"></script>
+<script src="auth.js"></script>
+<script src="site.js"></script>
+<script>
+function toggleMenu() {
+    document.getElementById('navMenu').classList.toggle('active');
+}
+
+window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+});
+
+let allOrdersCache = [];
+
+function adminLogout() {
+    Auth.logout().then(function () { location.reload(); });
+}
+
+function showAdminError(msg) {
+    const box = document.getElementById('adminError');
+    box.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + msg;
+    box.style.display = 'flex';
+}
+
+function statusPill(status) {
+    const map = {
+        pending:  ['status-pending',  'Pending'],
+        approved: ['status-approved', 'Approved'],
+        rejected: ['status-rejected', 'Rejected']
+    };
+    const m = map[status] || map.pending;
+    return '<span class="order-status ' + m[0] + '">' + m[1] + '</span>';
+}
+
+function fmtDate(ms) {
+    if (!ms) return '';
+    return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function updateStats() {
+    const orders = allOrdersCache;
+    const pending = orders.filter(o => (o.status || 'pending') === 'pending');
+    const approved = orders.filter(o => o.status === 'approved');
+    const revenue = approved.reduce((s, o) => s + Number(o.total || 0), 0);
+    document.getElementById('statOrders').textContent = orders.length;
+    document.getElementById('statPending').textContent = pending.length;
+    document.getElementById('statApproved').textContent = approved.length;
+    document.getElementById('statRevenue').textContent = '₹' + revenue.toLocaleString('en-IN');
+}
+
+function renderOrders() {
+    const filter = document.getElementById('adminFilter').value;
+    const list = document.getElementById('adminOrders');
+    document.getElementById('adminLoading').style.display = 'none';
+    list.style.display = 'block';
+    updateStats();
+
+    const orders = allOrdersCache.filter(o => filter === 'all' || (o.status || 'pending') === filter);
+
+    if (!orders.length) {
+        list.innerHTML = '<div class="orders-empty"><i class="fas fa-inbox"></i>' +
+            '<h3>No orders here</h3><p>Orders from customers will appear in this list.</p></div>';
+        return;
+    }
+
+    list.innerHTML = orders.map(function (o) {
+        const items = (o.items || []).map(i =>
+            '<li>' + i.name + ' — ₹' + Number(i.price || 0).toLocaleString('en-IN') + '</li>').join('');
+        const actions = (o.status || 'pending') === 'pending'
+            ? '<div class="order-actions">' +
+                '<button class="btn-approve" onclick="setStatus(\'' + o.id + '\', \'approved\')"><i class="fas fa-check"></i> Approve</button>' +
+                '<button class="btn-reject" onclick="setStatus(\'' + o.id + '\', \'rejected\')"><i class="fas fa-times"></i> Reject</button>' +
+              '</div>'
+            : '<div class="order-actions">' +
+                '<button class="btn-restore" onclick="setStatus(\'' + o.id + '\', \'pending\')"><i class="fas fa-undo"></i> Move back to pending</button>' +
+              '</div>';
+
+        return '<div class="order-card admin-order">' +
+            '<div class="order-top">' +
+                '<div><strong class="order-id">#' + o.id + '</strong>' +
+                '<span class="order-date">' + fmtDate(o.createdAtMs) + '</span></div>' +
+                statusPill(o.status || 'pending') +
+            '</div>' +
+            '<div class="order-customer">' +
+                '<i class="fas fa-user"></i> <strong>' + (o.userName || 'Customer') + '</strong> · ' +
+                (o.userEmail || '') + ' · ' +
+                '<span class="order-channel">' + (o.channel === 'upi' ? 'UPI' : 'WhatsApp') + '</span>' +
+            '</div>' +
+            '<ul class="order-line-items">' + items + '</ul>' +
+            '<div class="order-bottom">' +
+                '<span class="order-total">₹' + Number(o.total || 0).toLocaleString('en-IN') +
+                (o.discount ? ' <small>(saved ₹' + Number(o.discount).toLocaleString('en-IN') + ')</small>' : '') + '</span>' +
+            '</div>' + actions +
+        '</div>';
+    }).join('');
+}
+
+function setStatus(id, status) {
+    const btn = (typeof event !== 'undefined' && event) ? event.currentTarget : null;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+    Auth.setOrderStatus(id, status).then(function () {
+        return loadOrders();
+    }).catch(function (err) {
+        showAdminError(err.message);
+        if (btn) btn.disabled = false;
+    });
+}
+
+function loadOrders() {
+    document.getElementById('adminLoading').style.display = 'block';
+    document.getElementById('adminOrders').style.display = 'none';
+    Auth.allOrders().then(function (orders) {
+        allOrdersCache = orders || [];
+        renderOrders();
+    }).catch(function (err) {
+        document.getElementById('adminLoading').innerHTML =
+            '<i class="fas fa-exclamation-circle"></i> ' + err.message;
+    });
+}
+
+function showPanel(user) {
+    document.getElementById('adminGate').style.display = 'none';
+    const panel = document.getElementById('adminPanel');
+    panel.style.display = 'block';
+    document.getElementById('adminWho').textContent =
+        'Logged in as ' + user.email + (Auth.mode() === 'cloud' ? ' · cloud' : ' · demo (this device only)');
+    loadOrders();
+}
+
+(function () {
+    if (!Auth.configured()) document.getElementById('configNotice').style.display = 'flex';
+
+    Auth.currentUser().then(function (user) {
+        if (user && Auth.isAdminEmail(user.email)) showPanel(user);
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('adminEmail').value;
+        const password = document.getElementById('adminPassword').value;
+        const btn = document.getElementById('adminBtn');
+        document.getElementById('adminError').style.display = 'none';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+
+        Auth.login(email, password).then(function (user) {
+            if (!Auth.isAdminEmail(user.email)) {
+                throw { message: 'This account does not have admin access.' };
+            }
+            showPanel(user);
+        }).catch(function (err) {
+            showAdminError(err.message || 'Login failed.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-shield-alt"></i> Login as Admin';
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

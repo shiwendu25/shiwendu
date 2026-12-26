@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - SS Tools Hub</title>
+    <meta name="description" content="Your SS Tools Hub account — profile, orders and purchase status.">
+    <meta property="og:title" content="My Account - SS Tools Hub">
+    <meta property="og:description" content="Your SS Tools Hub account — profile, orders and purchase status.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sstoolshub.in/account.html">
+    <meta property="og:image" content="https://sstoolshub.in/og-image.png">
+    <meta property="og:site_name" content="SS Tools Hub">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#667eea">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="bg-animation">
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+</div>
+
+<div class="top-offer-bar">
+    <div class="container">
+        <span>🎉 <strong>FLASH SALE!</strong> Use code <strong>FLASH20</strong> for 20% OFF • Limited Time!</span>
+    </div>
+</div>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="index.html" class="logo">
+            <div class="logo-box"><span>SS</span></div>
+            <div class="logo-text">
+                <span class="brand">Tools Hub</span>
+                <span class="tagline">Premium Excel Tools</span>
+            </div>
+        </a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="tools.html">Tools</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="index.html#pricing">Pricing</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="index.html#reviews">Reviews</a></li>
+            <li><a href="account.html" class="active"><i class="fas fa-user-circle"></i> Account</a></li>
+            <li><a href="cart.html" class="nav-cart-link">
+                <i class="fas fa-shopping-cart"></i> Cart
+                <span class="nav-cart-badge">0</span>
+            </a></li>
+            <li><a href="https://wa.me/919038338852" class="btn-nav">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a></li>
+        </ul>
+        <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="menu-toggle" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Toggle menu"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+
+<section class="auth-section">
+    <div class="container">
+
+        <div class="account-card" id="accountCard" style="display:none;">
+            <div class="account-head">
+                <div class="account-avatar" id="accountAvatar">U</div>
+                <div class="account-id">
+                    <h1 id="accountName">…</h1>
+                    <p id="accountEmail">…</p>
+                    <span class="account-mode" id="accountMode"></span>
+                </div>
+                <div class="account-actions">
+                    <a href="admin.html" class="btn btn-outline" id="adminLink" style="display:none;">
+                        <i class="fas fa-shield-alt"></i> Admin
+                    </a>
+                    <button class="btn btn-primary" onclick="logoutUser()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <div class="account-section">
+                <h2><i class="fas fa-box-open"></i> My Orders</h2>
+                <div class="orders-loading" id="ordersLoading"><i class="fas fa-spinner fa-spin"></i> Loading orders…</div>
+                <div class="orders-list" id="ordersList" style="display:none;"></div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="index.html" class="logo">
+                    <div class="logo-box"><span>SS</span></div>
+                    <div class="logo-text"><span class="brand">Tools Hub</span></div>
+                </a>
+                <p class="footer-desc">Premium Excel VBA tools. Made with ❤️ in India.</p>
+                <div class="social-links">
+                    <a href="https://wa.me/919038338852"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:shiwendu@zohomail.in"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="tools.html">All Tools</a></li>
+                    <li><a href="account.html">My Account</a></li>
+                    <li><a href="stats.html">Visitor Stats</a></li>
+                    <li><a href="cart.html">Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="tools.html">File Management</a></li>
+                    <li><a href="tools.html">GST &amp; Taxation</a></li>
+                    <li><a href="tools.html">Data Tools</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <ul class="contact-info">
+                    <li><i class="fas fa-envelope"></i> <a href="mailto:shiwendu@zohomail.in">shiwendu@zohomail.in</a></li>
+                    <li><i class="fas fa-phone"></i> <a href="tel:+919038338852">+91 9038338852</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 SS Tools Hub. Made with ❤️ by <strong>Shiwendu</strong></p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/919038338852" class="whatsapp-float" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+    <span class="float-text">Chat with us</span>
+</a>
+
+<script src="tools-data.js"></script>
+<script src="auth.js"></script>
+<script src="site.js"></script>
+<script>
+function toggleMenu() {
+    document.getElementById('navMenu').classList.toggle('active');
+}
+
+window.addEventListener('scroll', () => {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+});
+
+function logoutUser() {
+    Auth.logout().then(function () { location.href = 'login.html'; });
+}
+
+function statusPill(status) {
+    const map = {
+        pending:   ['status-pending',   'Pending — awaiting approval'],
+        approved:  ['status-approved',  'Approved ✓'],
+        rejected:  ['status-rejected',  'Rejected']
+    };
+    const m = map[status] || map.pending;
+    return '<span class="order-status ' + m[0] + '">' + m[1] + '</span>';
+}
+
+function fmtDate(ms) {
+    if (!ms) return '';
+    return new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function renderOrders(orders) {
+    const list = document.getElementById('ordersList');
+    document.getElementById('ordersLoading').style.display = 'none';
+    list.style.display = 'block';
+
+    if (!orders.length) {
+        list.innerHTML =
+            '<div class="orders-empty">' +
+            '<i class="fas fa-shopping-bag"></i>' +
+            '<h3>No orders yet</h3>' +
+            '<p>When you buy a tool, it will appear here with live status.</p>' +
+            '<a href="tools.html" class="btn btn-primary"><i class="fas fa-rocket"></i> Browse Tools</a>' +
+            '</div>';
+        return;
+    }
+
+    list.innerHTML = orders.map(function (o) {
+        const items = (o.items || []).map(i => i.name).join(', ');
+        const note = o.status === 'approved'
+            ? '<div class="order-note"><i class="fab fa-whatsapp"></i> Delivery in progress on WhatsApp — need help? <a href="https://wa.me/919038338852">chat with us</a>.</div>'
+            : (o.status === 'pending'
+                ? '<div class="order-note"><i class="fas fa-clock"></i> We are verifying your payment. You will get an update here &amp; on WhatsApp.</div>'
+                : '');
+        return '<div class="order-card">' +
+            '<div class="order-top">' +
+                '<div><strong class="order-id">#' + o.id + '</strong>' +
+                '<span class="order-date">' + fmtDate(o.createdAtMs) + '</span></div>' +
+                statusPill(o.status) +
+            '</div>' +
+            '<div class="order-items">' + items + '</div>' +
+            '<div class="order-bottom">' +
+                '<span class="order-total">₹' + Number(o.total || 0).toLocaleString('en-IN') + '</span>' +
+                '<span class="order-channel">' + (o.channel === 'upi' ? 'UPI payment' : 'WhatsApp order') + '</span>' +
+            '</div>' + note +
+        '</div>';
+    }).join('');
+}
+
+(function () {
+    Auth.currentUser().then(function (user) {
+        if (!user) {
+            location.replace('login.html?next=' + encodeURIComponent('account.html'));
+            return;
+        }
+        document.getElementById('accountName').textContent = user.name || 'Customer';
+        document.getElementById('accountEmail').textContent = user.email;
+        document.getElementById('accountAvatar').textContent =
+            (user.name || user.email || 'U').charAt(0).toUpperCase();
+        document.getElementById('accountMode').textContent =
+            Auth.mode() === 'cloud' ? 'Cloud account' : 'Demo account (this device)';
+        if (Auth.isAdminEmail(user.email)) {
+            document.getElementById('adminLink').style.display = 'inline-flex';
+        }
+        document.getElementById('accountCard').style.display = 'block';
+
+        Auth.myOrders().then(renderOrders).catch(function () {
+            document.getElementById('ordersLoading').innerHTML =
+                '<i class="fas fa-exclamation-circle"></i> Could not load orders. Please refresh.';
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
