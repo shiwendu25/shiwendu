@@ -45,6 +45,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="tools.html">Tools</a></li>
             <li><a href="services.html">Services</a></li>
+            <li><a href="account.html"><i class="fas fa-user-circle"></i> Account</a></li>
             <li><a href="cart.html" class="nav-cart-link">
                 <i class="fas fa-shopping-cart"></i> Cart 
                 <span class="nav-cart-badge">0</span>
@@ -217,6 +218,7 @@
 </footer>
 
 <script src="tools-data.js"></script>
+<script src="auth.js"></script>
 <script>
 
 // ==========================================
@@ -238,7 +240,11 @@ document.addEventListener('DOMContentLoaded', function() {
     loadOrder();
 });
 
-function loadOrder() {
+async function loadOrder() {
+    if (typeof Auth !== 'undefined') {
+        const buyer = await Auth.requireLogin('payment.html');
+        if (!buyer) return;
+    }
     const cart = getCart();
     
     if (cart.length === 0) {
@@ -351,7 +357,12 @@ function openUpiApp(app) {
     showNotification(`Opening ${app.toUpperCase()}...`, 'info');
 }
 
-function sendPaymentConfirmation() {
+async function sendPaymentConfirmation() {
+    let buyer = null;
+    if (typeof Auth !== 'undefined') {
+        buyer = await Auth.requireLogin('payment.html');
+        if (!buyer) return;
+    }
     const cart = getCart();
     const orderId = 'SS' + Date.now().toString().slice(-8);
     
@@ -365,10 +376,24 @@ function sendPaymentConfirmation() {
     message += `🛒 *Items Purchased:*\n${orderDetails}\n\n`;
     message += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
     message += `📝 *My Details:*\n`;
-    message += `Name: \nEmail: \nPhone: \n\n`;
+    if (buyer) {
+        message += `Name: ${buyer.name}\nEmail: ${buyer.email}\nPhone: \n`;
+    } else {
+        message += `Name: \nEmail: \nPhone: \n`;
+    }
+    message += `\n`;
     message += `📎 *I'm attaching the payment screenshot.*\n\n`;
     message += `Please send the tools to my email. Thank you! 🙏`;
-    
+
+    if (buyer) {
+        Auth.saveOrder(Auth.buildOrder(cart, {
+            subtotal: orderAmount, discount: 0, coupon: '', total: orderAmount
+        }, {
+            id: orderId, userId: buyer.uid, userEmail: buyer.email, userName: buyer.name,
+            channel: 'upi', page: 'payment'
+        })).catch(function () {});
+    }
+
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
     

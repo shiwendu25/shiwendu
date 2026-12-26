@@ -530,7 +530,12 @@ function applyCoupon() {
 // ============================================
 // CHECKOUT VIA WHATSAPP
 // ============================================
-function checkoutWhatsApp() {
+async function checkoutWhatsApp() {
+    let buyer = null;
+    if (typeof Auth !== 'undefined') {
+        buyer = await Auth.requireLogin('cart.html');
+        if (!buyer) return;
+    }
     const cart = getCart();
     if (cart.length === 0) {
         showNotification('Cart is empty!', 'error');
@@ -571,18 +576,42 @@ function checkoutWhatsApp() {
     
     message += `\n💵 *Total: ₹${total.toLocaleString('en-IN')}*\n\n`;
     message += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-    message += `📍 *My Details:*\n`;
-    message += `Name: \nEmail: \nPhone: \n\n`;
-    message += `Please share payment details. Thank you! 🙏`;
+    const orderId = (typeof Auth !== 'undefined') ? Auth.newId() : '';
+    if (orderId) {
+        message += `\n📌 *Order ID:* ${orderId}\n`;
+    }
+    message += `\n📍 *My Details:*\n`;
+    if (buyer) {
+        message += `Name: ${buyer.name}\nEmail: ${buyer.email}\nPhone: \n`;
+    } else {
+        message += `Name: \nEmail: \nPhone: \n`;
+    }
+    message += `\nPlease share payment details. Thank you! 🙏`;
     
+    if (buyer && orderId) {
+        Auth.saveOrder(Auth.buildOrder(cart, {
+            subtotal: subtotal, discount: discount,
+            coupon: appliedCoupon ? appliedCoupon.code : '', total: total
+        }, {
+            id: orderId, userId: buyer.uid, userEmail: buyer.email, userName: buyer.name,
+            channel: 'whatsapp', page: 'cart'
+        })).catch(function () {});
+    }
+
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
 }
 
-function buyNowWhatsApp(toolId) {
+async function buyNowWhatsApp(toolId) {
     const tool = toolsData.find(t => t.id === toolId) || servicesData.find(t => t.id === toolId);
     if (!tool) return;
-    
+    let buyer = null;
+    if (typeof Auth !== 'undefined') {
+        buyer = await Auth.requireLogin((location.pathname.split('/').pop() || 'index.html') + location.search);
+        if (!buyer) return;
+    }
+    const orderId = (typeof Auth !== 'undefined') ? Auth.newId() : '';
+
     let message = `🛒 *Product Inquiry - SS Tools Hub*\n\n`;
     message += `Hi Shiwendu! I'm interested in:\n\n`;
     message += `━━━━━━━━━━━━━━━━━━━━━━\n`;
@@ -597,8 +626,22 @@ function buyNowWhatsApp(toolId) {
     tool.features.forEach(f => {
         message += `✅ ${f}\n`;
     });
+    if (buyer) {
+        message += `\n📍 *My Details:*\nName: ${buyer.name}\nEmail: ${buyer.email}\nPhone: \n`;
+    }
+    if (orderId) message += `\n📌 *Order ID:* ${orderId}\n`;
     message += `\nPlease share more details and payment options. Thank you! 🙏`;
     
+    if (buyer && orderId) {
+        Auth.saveOrder(Auth.buildOrder([tool], {
+            subtotal: tool.newPrice, discount: (tool.oldPrice || tool.newPrice) - tool.newPrice,
+            coupon: '', total: tool.newPrice
+        }, {
+            id: orderId, userId: buyer.uid, userEmail: buyer.email, userName: buyer.name,
+            channel: 'whatsapp', page: 'buy-now'
+        })).catch(function () {});
+    }
+
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
 }

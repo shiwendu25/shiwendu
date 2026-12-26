@@ -1,0 +1,346 @@
+// ============================================
+// SS TOOLS HUB - AUTH & ORDERS
+// Register / Login / My Orders / Admin Approval
+//
+// BACKEND MODES:
+//  - CLOUD (Firebase): paste your config below (see FIREBASE_SETUP.md).
+//    Real accounts, orders visible on ALL devices, admin approves anywhere.
+//  - DEMO (localStorage): works instantly with zero setup, but orders are
+//    stored per-device/browser only. Site keeps working before setup.
+// ============================================
+
+// ---------- FIREBASE CONFIG (paste your values - see FIREBASE_SETUP.md) ----------
+const FIREBASE_CONFIG = {
+    apiKey: "PASTE_YOUR_apiKey",
+    authDomain: "PASTE_YOUR_authDomain",
+    projectId: "PASTE_YOUR_projectId",
+    storageBucket: "PASTE_YOUR_storageBucket",
+    messagingSenderId: "PASTE_YOUR_messagingSenderId",
+    appId: "PASTE_YOUR_appId"
+};
+
+// ---------- ADMIN ACCOUNTS (emails allowed into admin.html) ----------
+const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
+
+// ---------- Firebase SDK (loaded only in cloud mode) ----------
+const FIREBASE_SDK_URLS = [
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js",
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"
+];
+
+window.Auth = (function () {
+    let sdkPromise = null;
+
+    function configured() {
+        return !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey &&
+                  FIREBASE_CONFIG.apiKey.indexOf("PASTE_") !== 0 &&
+                  FIREBASE_CONFIG.projectId &&
+                  FIREBASE_CONFIG.projectId.indexOf("PASTE_") !== 0);
+    }
+
+    function mode() { return configured() ? "cloud" : "demo"; }
+
+    function loadSdk() {
+        if (!configured()) return Promise.reject(new Error("demo-mode"));
+        if (window.firebase) return Promise.resolve(window.firebase);
+        if (sdkPromise) return sdkPromise;
+        sdkPromise = new Promise(function (resolve, reject) {
+            let i = 0;
+            function next() {
+                if (i >= FIREBASE_SDK_URLS.length) {
+                    if (window.firebase) resolve(window.firebase);
+                    else { sdkPromise = null; reject(new Error("firebase-sdk-failed")); }
+                    return;
+                }
+                const s = document.createElement("script");
+                s.src = FIREBASE_SDK_URLS[i++];
+                s.onload = next;
+                s.onerror = function () { sdkPromise = null; reject(new Error("firebase-sdk-failed")); };
+                document.head.appendChild(s);
+            }
+            next();
+        });
+        return sdkPromise;
+    }
+
+    // ---------- tiny storage helpers (safe in private mode) ----------
+    function storeGet(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch (e) { return fallback; }
+    }
+    function storeSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+    }
+    function storeDel(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+
+    // ---------- password hashing (demo mode) ----------
+    function hashPassword(email, password) {
+        const raw = "sstools::" + String(email).toLowerCase() + "::" + password;
+        if (window.crypto && crypto.subtle && window.TextEncoder) {
+            return crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw))
+                .then(buf2hex)
+                .catch(function () { return Promise.resolve(fallbackHash(raw)); });
+        }
+        return Promise.resolve(fallbackHash(raw));
+    }
+    function buf2hex(buf) {
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function fallbackHash(str) {
+        let h1 = 0x811c9dc5, h2 = 0x1000193;
+        for (let i = 0; i < str.length; i++) {
+            h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193);
+            h2 = Math.imul(h2 + str.charCodeAt(i), 0x85ebca6b);
+        }
+        return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+    }
+
+    function friendlyError(code, fallback) {
+        const map = {
+            "auth/email-already-in-use": "This email is already registered. Please login.",
+            "auth/invalid-email": "Please enter a valid email address.",
+            "auth/weak-password": "Password must be at least 6 characters.",
+            "auth/invalid-credential": "Incorrect email or password.",
+            "auth/wrong-password": "Incorrect email or password.",
+            "auth/user-not-found": "No account found with this email.",
+            "auth/too-many-requests": "Too many attempts. Please wait a minute and try again.",
+            "auth/network-request-failed": "Network error. Please check your connection.",
+            "permission-denied": "You don't have permission for this action."
+        };
+        const err = new Error(map[code] || fallback || "Something went wrong. Please try again.");
+        err.code = code;
+        return err;
+    }
+
+    function validate(name, email, password, requireName) {
+        email = String(email || "").trim().toLowerCase();
+        if (requireName && String(name || "").trim().length < 2)
+            throw friendlyError("invalid-name", "Please enter your full name.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+            throw friendlyError("auth/invalid-email");
+        if (String(password || "").length < 6)
+            throw friendlyError("auth/weak-password");
+        return email;
+    }
+
+    function newId() {
+        return "SS-" + Date.now().toString(36).toUpperCase() + "-" +
+               Math.random().toString(36).slice(2, 6).toUpperCase();
+    }
+
+    function isAdminEmail(email) {
+        email = String(email || "").toLowerCase();
+        return ADMIN_EMAILS.some(e => String(e).toLowerCase() === email);
+    }
+
+    // ==================================================
+    // DEMO BACKEND (localStorage - per device)
+    // ==================================================
+    const demo = {
+        register: function (name, email, password) {
+            email = validate(name, email, password, true);
+            const users = storeGet("ssUsers", []);
+            if (users.some(u => u.email === email))
+                return Promise.reject(friendlyError("auth/email-already-in-use"));
+            return hashPassword(email, password).then(function (hash) {
+                const user = { uid: "local-" + btoa(email).replace(/[^a-z0-9]/gi, "").slice(0, 12),
+                               name: String(name).trim(), email: email, hash: hash, createdAtMs: Date.now() };
+                users.push(user);
+                storeSet("ssUsers", users);
+                storeSet("ssSession", { uid: user.uid, email: user.email, name: user.name });
+                return { uid: user.uid, email: user.email, name: user.name };
+            });
+        },
+        login: function (email, password) {
+            email = validate(null, email, password, false);
+            const users = storeGet("ssUsers", []);
+            const user = users.find(u => u.email === email);
+            if (!user) return Promise.reject(friendlyError("auth/user-not-found"));
+            return hashPassword(email, password).then(function (hash) {
+                if (hash !== user.hash) return Promise.reject(friendlyError("auth/invalid-credential"));
+                storeSet("ssSession", { uid: user.uid, email: user.email, name: user.name });
+                return { uid: user.uid, email: user.email, name: user.name };
+            });
+        },
+        logout: function () { storeDel("ssSession"); return Promise.resolve(); },
+        currentUser: function () { return Promise.resolve(storeGet("ssSession", null)); },
+        saveOrder: function (order) {
+            const orders = storeGet("ssOrders", []);
+            orders.unshift(order);
+            storeSet("ssOrders", orders);
+            return Promise.resolve(order.id);
+        },
+        myOrders: function (uid) {
+            const orders = storeGet("ssOrders", []).filter(o => o.userId === uid);
+            return Promise.resolve(orders);
+        },
+        allOrders: function () {
+            return Promise.resolve(storeGet("ssOrders", []));
+        },
+        setOrderStatus: function (id, status) {
+            const orders = storeGet("ssOrders", []);
+            const o = orders.find(x => x.id === id);
+            if (o) { o.status = status; o.updatedAtMs = Date.now(); storeSet("ssOrders", orders); }
+            return Promise.resolve();
+        }
+    };
+
+    // ==================================================
+    // CLOUD BACKEND (Firebase Auth + Firestore)
+    // ==================================================
+    const cloud = {
+        register: function (name, email, password) {
+            email = validate(name, email, password, true);
+            name = String(name).trim();
+            return loadSdk().then(function (fb) {
+                return fb.auth().createUserWithEmailAndPassword(email, password)
+                    .then(function (cred) {
+                        return cred.user.updateProfile({ displayName: name })
+                            .then(function () {
+                                return fb.firestore().collection("users").doc(cred.user.uid).set({
+                                    name: name, email: email, createdAtMs: Date.now()
+                                });
+                            })
+                            .then(function () {
+                                return { uid: cred.user.uid, email: email, name: name };
+                            });
+                    });
+            }).catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        login: function (email, password) {
+            email = validate(null, email, password, false);
+            return loadSdk().then(function (fb) {
+                return fb.auth().signInWithEmailAndPassword(email, password)
+                    .then(function (cred) {
+                        const u = cred.user;
+                        return { uid: u.uid, email: u.email, name: u.displayName || u.email.split("@")[0] };
+                    });
+            }).catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        logout: function () {
+            return loadSdk().then(function (fb) { return fb.auth().signOut(); });
+        },
+        currentUser: function () {
+            return loadSdk().then(function (fb) {
+                return new Promise(function (resolve) {
+                    const unsub = fb.auth().onAuthStateChanged(function (u) {
+                        if (unsub) unsub();
+                        resolve(u ? { uid: u.uid, email: u.email, name: u.displayName || u.email.split("@")[0] } : null);
+                    });
+                });
+            }).catch(function () { return null; });
+        },
+        saveOrder: function (order) {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("orders").add(Object.assign({}, order));
+            }).then(function (ref) { return ref.id; })
+               .catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        myOrders: function (uid) {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("orders")
+                    .where("userId", "==", uid)
+                    .orderBy("createdAtMs", "desc")
+                    .get();
+            }).then(snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data())))
+               .catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        allOrders: function () {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("orders")
+                    .orderBy("createdAtMs", "desc")
+                    .get();
+            }).then(snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data())))
+               .catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        setOrderStatus: function (id, status) {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("orders").doc(id).update({
+                    status: status, updatedAtMs: Date.now()
+                });
+            }).catch(function (e) { throw friendlyError(e.code, e.message); });
+        }
+    };
+
+    function backend() { return configured() ? cloud : demo; }
+
+    // ==================================================
+    // PUBLIC API
+    // ==================================================
+    return {
+        configured: configured,
+        mode: mode,
+        isAdminEmail: isAdminEmail,
+        newId: newId,
+
+        // validate() throws synchronously on bad input — convert to a rejected
+        // promise so page .then().catch() chains always receive the error.
+        register: function (name, email, password) {
+            try { return backend().register(name, email, password); }
+            catch (e) { return Promise.reject(e); }
+        },
+        login: function (email, password) {
+            try { return backend().login(email, password); }
+            catch (e) { return Promise.reject(e); }
+        },
+        logout: function () { return backend().logout(); },
+        currentUser: function () { return backend().currentUser(); },
+
+        saveOrder: function (order) {
+            return backend().saveOrder(Object.assign({
+                id: newId(),
+                status: "pending",
+                createdAtMs: Date.now()
+            }, order));
+        },
+        myOrders: function () {
+            return backend().currentUser().then(function (u) {
+                if (!u) return [];
+                return backend().myOrders(u.uid);
+            });
+        },
+        allOrders: function () {
+            return backend().currentUser().then(function (u) {
+                if (!u || !isAdminEmail(u.email)) {
+                    const err = friendlyError("admin-required", "Admin login required. Please login with the admin email.");
+                    return Promise.reject(err);
+                }
+                return backend().allOrders();
+            });
+        },
+        setOrderStatus: function (id, status) {
+            return backend().currentUser().then(function (u) {
+                if (!u || !isAdminEmail(u.email))
+                    throw friendlyError("admin-required", "Admin login required. Please login with the admin email.");
+                return backend().setOrderStatus(id, status);
+            });
+        },
+
+        // Redirects to login page if not signed in. Returns the user or null.
+        requireLogin: function (nextPage) {
+            return backend().currentUser().then(function (u) {
+                if (u) return u;
+                const next = nextPage || ((location.pathname.split("/").pop() || "index.html") + location.search);
+                location.href = "login.html?next=" + encodeURIComponent(next);
+                return null;
+            });
+        },
+
+        // Builds a standard order object from cart-style items
+        buildOrder: function (items, totals, extra) {
+            return Object.assign({
+                items: items.map(function (it) {
+                    return { id: it.id, name: it.name, price: (it.price != null ? it.price : it.newPrice), category: it.category || "" };
+                }),
+                itemCount: items.length,
+                subtotal: totals.subtotal,
+                discount: totals.discount || 0,
+                coupon: totals.coupon || "",
+                total: totals.total
+            }, extra || {});
+        }
+    };
+})();
