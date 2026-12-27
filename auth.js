@@ -22,7 +22,7 @@ const FIREBASE_CONFIG = {
 // Firebase App Check (reCAPTCHA v3) site key. Public key — safe in code.
 // Empty until App Check is registered in the Firebase console
 // (see FIREBASE_SETUP.md). The matching SECRET key goes only in the console.
-const RECAPTCHA_SITE_KEY = "";
+const RECAPTCHA_SITE_KEY = "6LcGB1IuAAAAAGEMG2ktu-SCoRUk0FzIt0IQ-rbP";
 
 // ---------- ADMIN ACCOUNTS (emails allowed into admin.html) ----------
 const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
