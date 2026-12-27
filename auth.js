@@ -47,15 +47,24 @@ window.Auth = (function () {
 
     function mode() { return configured() ? "cloud" : "demo"; }
 
+    // The compat SDK must be initialized once before auth()/firestore() work.
+    function ensureApp(fb) {
+        try {
+            if (fb && !(fb.apps && fb.apps.length) && fb.initializeApp)
+                fb.initializeApp(FIREBASE_CONFIG);
+        } catch (e) { /* already initialized */ }
+        return fb;
+    }
+
     function loadSdk() {
         if (!configured()) return Promise.reject(new Error("demo-mode"));
-        if (window.firebase) return Promise.resolve(window.firebase);
+        if (window.firebase) return Promise.resolve(ensureApp(window.firebase));
         if (sdkPromise) return sdkPromise;
         sdkPromise = new Promise(function (resolve, reject) {
             let i = 0;
             function next() {
                 if (i >= FIREBASE_SDK_URLS.length) {
-                    if (window.firebase) resolve(window.firebase);
+                    if (window.firebase) resolve(ensureApp(window.firebase));
                     else { sdkPromise = null; reject(new Error("firebase-sdk-failed")); }
                     return;
                 }
