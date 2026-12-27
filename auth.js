@@ -19,6 +19,11 @@ const FIREBASE_CONFIG = {
     appId: "1:43952989578:web:c03a753acd3658cda21473"
 };
 
+// Firebase App Check (reCAPTCHA v3) site key. Public key — safe in code.
+// Empty until App Check is registered in the Firebase console
+// (see FIREBASE_SETUP.md). The matching SECRET key goes only in the console.
+const RECAPTCHA_SITE_KEY = "";
+
 // ---------- ADMIN ACCOUNTS (emails allowed into admin.html) ----------
 const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
 
@@ -30,7 +35,8 @@ const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
 const FIREBASE_SDK_URLS = [
     "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
     "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js",
-    "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js",
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"
 ];
 
 window.Auth = (function () {
@@ -46,11 +52,30 @@ window.Auth = (function () {
     function mode() { return configured() ? "cloud" : "demo"; }
 
     // The compat SDK must be initialized once before auth()/firestore() work.
+    let appCheckStarted = false;
+    function initAppCheck(fb) {
+        try {
+            if (!RECAPTCHA_SITE_KEY || appCheckStarted || !fb || typeof fb.appCheck !== "function") return;
+            const ac = fb.appCheck();
+            if (ac && typeof ac.activate === "function") {
+                // Compat API (per Firebase docs): activate(siteKey, autoRefresh)
+                ac.activate(RECAPTCHA_SITE_KEY, true);
+                appCheckStarted = true;
+            } else if (ac && typeof ac.initializeAppCheck === "function" && fb.appCheck.ReCaptchaV3Provider) {
+                ac.initializeAppCheck({
+                    provider: new fb.appCheck.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+                    isTokenAutoRefreshEnabled: true
+                });
+                appCheckStarted = true;
+            }
+        } catch (e) { /* App Check stays optional until enforcement is enabled */ }
+    }
     function ensureApp(fb) {
         try {
             if (fb && !(fb.apps && fb.apps.length) && fb.initializeApp)
                 fb.initializeApp(FIREBASE_CONFIG);
         } catch (e) { /* already initialized */ }
+        initAppCheck(fb);
         return fb;
     }
 
@@ -69,7 +94,10 @@ window.Auth = (function () {
                 const s = document.createElement("script");
                 s.src = FIREBASE_SDK_URLS[i++];
                 s.onload = next;
-                s.onerror = function () { sdkPromise = null; reject(new Error("firebase-sdk-failed")); };
+                s.onerror = function () {
+                    if (s.src.indexOf("app-check") !== -1) next(); // optional until enforced
+                    else { sdkPromise = null; reject(new Error("firebase-sdk-failed")); }
+                };
                 document.head.appendChild(s);
             }
             next();
