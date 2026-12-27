@@ -57,8 +57,17 @@ window.Auth = (function () {
         try {
             if (!RECAPTCHA_SITE_KEY || appCheckStarted || !fb || typeof fb.appCheck !== "function") return;
             const ac = fb.appCheck();
-            if (ac && typeof ac.activate === "function") {
-                // Compat API (per Firebase docs): activate(siteKey, autoRefresh)
+            if (ac && typeof ac.initializeAppCheck === "function" && fb.appCheck.ReCaptchaEnterpriseProvider) {
+                // Fraud Defense (reCAPTCHA Enterprise): the provider the
+                // Firebase console now registers (classic v3 registration
+                // is disabled there). Preferred when available.
+                ac.initializeAppCheck({
+                    provider: new fb.appCheck.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
+                    isTokenAutoRefreshEnabled: true
+                });
+                appCheckStarted = true;
+            } else if (ac && typeof ac.activate === "function") {
+                // Classic reCAPTCHA v3 compat API: activate(siteKey, autoRefresh)
                 ac.activate(RECAPTCHA_SITE_KEY, true);
                 appCheckStarted = true;
             } else if (ac && typeof ac.initializeAppCheck === "function" && fb.appCheck.ReCaptchaV3Provider) {
