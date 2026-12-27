@@ -229,6 +229,36 @@ window.Auth = (function () {
         }
     };
 
+    // Email-alert fields read by the "Trigger Email from Firestore"
+    // Firebase extension: every cloud order doc carries to/subject/text,
+    // so a new order instantly emails the admin. Harmless if the extension
+    // is not installed yet. Firestore rules lock "to" to the admin email.
+    function buildAlertFields(order) {
+        const items = (order.items || []).map(function (it, i) {
+            return (i + 1) + ". " + it.name + " \u2014 \u20B9" + Number(it.price || 0).toLocaleString("en-IN");
+        });
+        const total = "\u20B9" + Number(order.total || 0).toLocaleString("en-IN");
+        return {
+            to: ADMIN_EMAILS[0],
+            subject: "New Order " + order.id + " \u2014 " + total,
+            text: [
+                "New order received on SS Tools Hub!",
+                "",
+                "Order ID: " + order.id,
+                "Customer: " + (order.userName || "-") + " <" + (order.userEmail || "-") + ">",
+                "",
+                "Items:",
+                items.join("\n") || "-",
+                "",
+                "Total: " + total,
+                "Channel: " + (order.channel || "-") + (order.page ? " (" + order.page + ")" : ""),
+                "",
+                "Approve or reject from your admin panel:",
+                "https://sstoolshub.in/admin.html"
+            ].join("\n")
+        };
+    }
+
     // ==================================================
     // CLOUD BACKEND (Firebase Auth + Firestore)
     // ==================================================
@@ -276,8 +306,8 @@ window.Auth = (function () {
         },
         saveOrder: function (order) {
             return loadSdk().then(function (fb) {
-                return fb.firestore().collection("orders").doc(order.id)
-                    .set(Object.assign({}, order));
+                const doc = Object.assign({}, order, buildAlertFields(order));
+                return fb.firestore().collection("orders").doc(order.id).set(doc);
             }).then(function () { return order.id; })
                .catch(function (e) { throw friendlyError(e.code, e.message); });
         },
