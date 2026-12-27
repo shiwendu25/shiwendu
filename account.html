@@ -93,6 +93,7 @@
             <div class="account-section">
                 <h2><i class="fas fa-box-open"></i> My Orders</h2>
                 <div class="orders-loading" id="ordersLoading"><i class="fas fa-spinner fa-spin"></i> Loading orders…</div>
+                <p class="orders-summary-line" id="ordersSummaryLine"></p>
                 <div class="orders-list" id="ordersList" style="display:none;"></div>
             </div>
         </div>
@@ -184,10 +185,29 @@ function fmtDate(ms) {
     return new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function renderOrders(orders) {
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+function starsHtml(rating) {
+    const r = Math.min(5, Math.max(1, rating || 5));
+    let out = '';
+    for (let i = 1; i <= 5; i++) out += '<span class="stars-display' + (i <= r ? ' on' : '') + '">★</span>';
+    return out;
+}
+function renderOrders(orders, reviewsByOrderId) {
     const list = document.getElementById('ordersList');
     document.getElementById('ordersLoading').style.display = 'none';
     list.style.display = 'block';
+
+    const sumEl = document.getElementById('ordersSummaryLine');
+    if (sumEl) {
+        const spent = (orders || []).reduce(function (a, o) { return a + Number(o.total || 0); }, 0);
+        sumEl.innerHTML = (orders && orders.length)
+            ? '🧾 <strong>' + orders.length + '</strong> purchase' + (orders.length !== 1 ? 's' : '') + ' on record &nbsp;•&nbsp; Total spent <strong>₹' + spent.toLocaleString('en-IN') + '</strong>'
+            : '';
+    }
 
     if (!orders.length) {
         list.innerHTML =
@@ -207,6 +227,24 @@ function renderOrders(orders) {
             : (o.status === 'pending'
                 ? '<div class="order-note"><i class="fas fa-clock"></i> We are verifying your payment. You will get an update here &amp; on WhatsApp.</div>'
                 : '');
+        let reviewHtml = '';
+        if (o.status === 'approved') {
+            const rv = reviewsByOrderId && reviewsByOrderId[o.id];
+            if (rv) {
+                reviewHtml = '<div class="review-done">' + starsHtml(rv.rating) +
+                    '<div><strong>Your review:</strong> “' + escapeHtml(rv.text) + '”</div></div>';
+            } else {
+                const prod = (o.items && o.items[0] && o.items[0].name) || 'SS Tools Hub';
+                let starBtns = '';
+                for (let n = 1; n <= 5; n++) starBtns += '<button type="button" class="star-btn on" data-star="' + n + '" aria-label="' + n + ' stars">★</button>';
+                reviewHtml = '<div class="review-form" data-order="' + escapeHtml(o.id) + '" data-product="' + escapeHtml(prod) + '">' +
+                    '<div class="review-form-title">⭐ Rate this purchase</div>' +
+                    '<div class="review-stars" data-rating="5">' + starBtns + '</div>' +
+                    '<textarea class="review-text" rows="2" maxlength="1000" placeholder="Share your experience with this purchase..."></textarea>' +
+                    '<button type="button" class="btn btn-primary btn-small review-submit">Submit Review</button>' +
+                    '<div class="review-msg" style="display:none;"></div></div>';
+            }
+        }
         return '<div class="order-card">' +
             '<div class="order-top">' +
                 '<div><strong class="order-id">#' + o.id + '</strong>' +
@@ -217,11 +255,48 @@ function renderOrders(orders) {
             '<div class="order-bottom">' +
                 '<span class="order-total">₹' + Number(o.total || 0).toLocaleString('en-IN') + '</span>' +
                 '<span class="order-channel">' + (o.channel === 'upi' ? 'UPI payment' : 'WhatsApp order') + '</span>' +
-            '</div>' + note +
+            '</div>' + note + reviewHtml +
         '</div>';
     }).join('');
 }
 
+function attachReviewHandlers() {
+    const listEl = document.getElementById('ordersList');
+    if (!listEl || listEl.dataset.reviewWired) return;
+    listEl.dataset.reviewWired = '1';
+    listEl.addEventListener('click', function (e) {
+        const star = e.target.closest ? e.target.closest('.star-btn') : null;
+        if (star) {
+            const wrap = star.parentElement;
+            const n = parseInt(star.getAttribute('data-star'), 10) || 5;
+            wrap.setAttribute('data-rating', n);
+            wrap.querySelectorAll('.star-btn').forEach(function (b) {
+                b.classList.toggle('on', parseInt(b.getAttribute('data-star'), 10) <= n);
+            });
+            return;
+        }
+        const btn = e.target.closest ? e.target.closest('.review-submit') : null;
+        if (!btn) return;
+        const form = btn.closest('.review-form');
+        const rating = parseInt(form.querySelector('.review-stars').getAttribute('data-rating'), 10) || 5;
+        const text = form.querySelector('.review-text').value.trim();
+        const msg = form.querySelector('.review-msg');
+        function showMsg(t, cls) { msg.textContent = t; msg.className = 'review-msg ' + cls; msg.style.display = 'block'; }
+        if (text.length < 3) { showMsg('Please write a short review.', 'err'); return; }
+        btn.disabled = true;
+        btn.textContent = 'Posting...';
+        Auth.submitReview({ orderId: form.getAttribute('data-order'), productName: form.getAttribute('data-product'), rating: rating, text: text })
+            .then(function () {
+                showMsg('✅ Thank you! Your review is now live on the homepage.', 'ok');
+                btn.textContent = 'Review Posted ✔';
+                form.querySelector('.review-text').value = '';
+            }).catch(function (err) {
+                btn.disabled = false;
+                btn.textContent = 'Submit Review';
+                showMsg(err.message || 'Could not post review. Please try again.', 'err');
+            });
+    });
+}
 (function () {
     Auth.currentUser().then(function (user) {
         if (!user) {
@@ -239,7 +314,14 @@ function renderOrders(orders) {
         }
         document.getElementById('accountCard').style.display = 'block';
 
-        Auth.myOrders().then(renderOrders).catch(function () {
+        attachReviewHandlers();
+        Auth.myOrders().then(function (orders) {
+            return Auth.listReviews().then(function (reviews) {
+                const map = {};
+                (reviews || []).forEach(function (r) { if (r.orderId) map[r.orderId] = r; });
+                renderOrders(orders, map);
+            }).catch(function () { renderOrders(orders, {}); });
+        }).catch(function () {
             document.getElementById('ordersLoading').innerHTML =
                 '<i class="fas fa-exclamation-circle"></i> Could not load orders. Please refresh.';
         });
