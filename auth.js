@@ -235,6 +235,19 @@ window.Auth = (function () {
             const o = orders.find(x => x.id === id);
             if (o) { o.status = status; o.updatedAtMs = Date.now(); storeSet("ssOrders", orders); }
             return Promise.resolve();
+        },
+        submitReview: function (review) {
+            const reviews = storeGet("ssReviews", []);
+            reviews.unshift(review);
+            storeSet("ssReviews", reviews);
+            return Promise.resolve(review.id);
+        },
+        listReviews: function () {
+            return Promise.resolve(storeGet("ssReviews", []));
+        },
+        deleteReview: function (id) {
+            storeSet("ssReviews", storeGet("ssReviews", []).filter(r => r.id !== id));
+            return Promise.resolve();
         }
     };
 
@@ -343,6 +356,26 @@ window.Auth = (function () {
                 return fb.firestore().collection("orders").doc(id).update({
                     status: status, updatedAtMs: Date.now()
                 });
+            }).catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        submitReview: function (review) {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("reviews").doc(review.id).set(Object.assign({}, review));
+            }).then(function () { return review.id; })
+               .catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        listReviews: function () {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("reviews")
+                    .orderBy("createdAtMs", "desc").limit(200).get();
+            }).then(snap => snap.docs
+                .map(d => Object.assign({}, d.data(), { id: d.id }))
+                .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)))
+               .catch(function (e) { throw friendlyError(e.code, e.message); });
+        },
+        deleteReview: function (id) {
+            return loadSdk().then(function (fb) {
+                return fb.firestore().collection("reviews").doc(id).delete();
             }).catch(function (e) { throw friendlyError(e.code, e.message); });
         }
     };
@@ -519,6 +552,41 @@ window.Auth = (function () {
                     throw friendlyError("admin-required", "Admin login required. Please login with the admin email.");
                 return backend().setOrderStatus(id, status);
             });
+        },
+
+        // Customer review after a verified purchase. Returns the review id.
+        submitReview: function (data) {
+            data = data || {};
+            try {
+                return backend().currentUser().then(function (u) {
+                    if (!u) throw friendlyError("auth/no-user", "Please login to write a review.");
+                    const review = {
+                        id: "SS-REV-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                        orderId: data.orderId || "",
+                        userId: u.uid, userEmail: u.email,
+                        userName: u.name || u.email.split("@")[0],
+                        productName: data.productName || "SS Tools Hub",
+                        rating: Math.min(5, Math.max(1, parseInt(data.rating, 10) || 5)),
+                        text: String(data.text || "").trim().slice(0, 1000),
+                        createdAtMs: Date.now()
+                    };
+                    if (review.text.length < 3) throw friendlyError("invalid-review", "Please write a short review.");
+                    return backend().submitReview(review);
+                });
+            } catch (e) { return Promise.reject(e); }
+        },
+        listReviews: function () {
+            try { return backend().listReviews(); }
+            catch (e) { return Promise.reject(e); }
+        },
+        deleteReview: function (id) {
+            try {
+                return backend().currentUser().then(function (u) {
+                    if (!u || !isAdminEmail(u.email))
+                        throw friendlyError("admin-required", "Admin login required. Please login with the admin email.");
+                    return backend().deleteReview(id);
+                });
+            } catch (e) { return Promise.reject(e); }
         },
 
         // If not signed in, instantly shows the Login/Register popup on the

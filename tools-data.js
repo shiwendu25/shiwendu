@@ -853,6 +853,61 @@ function loadReviews() {
     const container = document.getElementById('reviewsGrid');
     if (!container) return;
     container.innerHTML = reviewsData.map(createReviewCard).join('');
+    updateReviewsSummary(reviewsData);
+    if (typeof Auth !== 'undefined' && Auth.listReviews) {
+        Auth.listReviews().then(function (realReviews) {
+            if (!realReviews || !realReviews.length) return;
+            const mapped = realReviews.map(function (r) {
+                return {
+                    name: escapeReviewHtml(r.userName || 'Verified Customer'),
+                    role: 'Verified Buyer',
+                    location: 'India',
+                    rating: Math.min(5, Math.max(1, r.rating || 5)),
+                    text: escapeReviewHtml(r.text || ''),
+                    toolBought: escapeReviewHtml(r.productName || 'SS Tools Hub'),
+                    avatar: initialsOf(r.userName),
+                    gradient: pickGradient(r.userEmail || r.userName || ''),
+                    verified: true,
+                    date: relativeDate(r.createdAtMs)
+                };
+            });
+            const all = mapped.concat(reviewsData);
+            container.innerHTML = all.map(createReviewCard).join('');
+            updateReviewsSummary(all);
+        }).catch(function () { /* keep seed reviews */ });
+    }
+}
+
+function escapeReviewHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+function initialsOf(name) {
+    const parts = String(name || 'Customer').trim().split(/\s+/);
+    return ((parts[0] || 'C')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+function pickGradient(seedStr) {
+    const gs = ['linear-gradient(135deg,#667eea,#764ba2)', 'linear-gradient(135deg,#f093fb,#f5576c)', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'linear-gradient(135deg,#fa709a,#fee140)', 'linear-gradient(135deg,#30cfd0,#330867)'];
+    let h = 0; const str = String(seedStr || 'x');
+    for (let i = 0; i < str.length; i++) h += str.charCodeAt(i);
+    return gs[h % gs.length];
+}
+function relativeDate(ms) {
+    if (!ms) return '';
+    const days = Math.floor((Date.now() - ms) / 86400000);
+    if (days <= 0) return 'today';
+    if (days === 1) return '1 day ago';
+    if (days < 30) return days + ' days ago';
+    const m = Math.floor(days / 30);
+    return m === 1 ? '1 month ago' : m + ' months ago';
+}
+function updateReviewsSummary(list) {
+    const el = document.getElementById('reviewsSummaryLine');
+    if (!el) return;
+    const avg = list.length ? (list.reduce(function (a, r) { return a + (r.rating || 0); }, 0) / list.length).toFixed(1) : '5.0';
+    const full = '★'.repeat(Math.round(parseFloat(avg)));
+    el.innerHTML = '⭐ <strong>' + avg + '/5</strong> average &nbsp;•&nbsp; <strong>' + list.length + '+</strong> verified reviews &nbsp;•&nbsp; <span class="reviews-summary-stars">' + full + '</span> <span class="reviews-summary-note">(new reviews from verified purchases appear here automatically)</span>';
 }
 
 function updateResultsCount(count) {

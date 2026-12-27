@@ -145,10 +145,14 @@
                     <option value="approved">Approved only</option>
                     <option value="rejected">Rejected only</option>
                 </select>
+                <button type="button" class="btn btn-outline" onclick="exportPurchasesCsv()"><i class="fas fa-file-csv"></i> Export Purchases (CSV)</button>
             </div>
 
             <div class="orders-loading" id="adminLoading"><i class="fas fa-spinner fa-spin"></i> Loading orders…</div>
             <div class="orders-list" id="adminOrders" style="display:none;"></div>
+
+            <div class="admin-reviews-head"><h2><i class="fas fa-star"></i> Customer Reviews <span id="adminReviewsCount"></span></h2></div>
+            <div class="orders-list" id="adminReviews"><div class="orders-empty"><p>Loading reviews…</p></div></div>
         </div>
 
     </div>
@@ -272,6 +276,75 @@ function setStatus(id, status) {
     });
 }
 
+function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+function loadReviewsManager() {
+    const box = document.getElementById('adminReviews');
+    if (!box) return;
+    if (!box.dataset.reviewWired) {
+        box.dataset.reviewWired = '1';
+        box.addEventListener('click', function (e) {
+            const b = e.target.closest ? e.target.closest('[data-del-review]') : null;
+            if (b) deleteReviewById(b.getAttribute('data-del-review'));
+        });
+    }
+    Auth.listReviews().then(function (reviews) {
+        reviews = reviews || [];
+        const countEl = document.getElementById('adminReviewsCount');
+        if (countEl) countEl.textContent = '(' + reviews.length + ')';
+        if (!reviews.length) {
+            box.innerHTML = '<div class="orders-empty"><h3>No reviews yet</h3><p>Customer reviews will appear here after verified purchases.</p></div>';
+            return;
+        }
+        box.innerHTML = reviews.map(function (r) {
+            let stars = '';
+            const rr = Math.min(5, Math.max(1, r.rating || 5));
+            for (let i = 0; i < rr; i++) stars += '★';
+            return '<div class="admin-review-card">' +
+                '<div class="admin-review-top"><strong>' + escHtml(r.userName || 'Customer') + '</strong>' +
+                '<span class="review-stars-display">' + stars + '</span>' +
+                '<span class="order-date">' + fmtDate(r.createdAtMs) + '</span></div>' +
+                '<div class="admin-review-meta">' + escHtml(r.productName || '') + ' • Order #' + escHtml(r.orderId || '-') + ' • ' + escHtml(r.userEmail || '') + '</div>' +
+                '<p class="admin-review-text">“' + escHtml(r.text || '') + '”</p>' +
+                '<button type="button" class="btn btn-outline btn-small" data-del-review="' + escHtml(r.id) + '"><i class="fas fa-trash"></i> Delete review</button>' +
+            '</div>';
+        }).join('');
+    }).catch(function () {
+        box.innerHTML = '<div class="orders-empty"><p>Could not load reviews.</p></div>';
+    });
+}
+
+function deleteReviewById(id) {
+    if (!confirm('Delete this review permanently?')) return;
+    Auth.deleteReview(id).then(loadReviewsManager).catch(function (err) { alert(err.message); });
+}
+
+function exportPurchasesCsv() {
+    const rows = [['Order ID', 'Date', 'Status', 'Customer', 'Email', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Total', 'Channel', 'Page']];
+    (allOrdersCache || []).forEach(function (o) {
+        rows.push([
+            o.id || '', o.createdAtMs ? new Date(o.createdAtMs).toISOString() : '', o.status || '',
+            o.userName || '', o.userEmail || '', (o.items || []).map(function (i) { return i.name; }).join(' | '),
+            o.subtotal || 0, o.discount || 0, o.coupon || '', o.total || 0, o.channel || '', o.page || ''
+        ]);
+    });
+    const csv = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ss-tools-purchase-history.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
 function loadOrders() {
     document.getElementById('adminLoading').style.display = 'block';
     document.getElementById('adminOrders').style.display = 'none';
@@ -291,6 +364,7 @@ function showPanel(user) {
     document.getElementById('adminWho').textContent =
         'Logged in as ' + user.email + (Auth.mode() === 'cloud' ? ' · cloud' : ' · demo (this device only)');
     loadOrders();
+    loadReviewsManager();
 }
 
 (function () {

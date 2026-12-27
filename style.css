@@ -3940,3 +3940,33 @@ body.dark-mode .trust-indicators-grid .trust-item-enhanced{background:rgba(26,32
 .stats-bar .stat-number{background:linear-gradient(120deg,#667eea,#764ba2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bundle-card,.pricing-card{transition:transform .25s ease,box-shadow .25s ease}
 .bundle-card:hover,.pricing-card:hover{transform:translateY(-6px)}
+
+/* ================= Customer reviews + purchase history ================= */
+.btn-small{padding:7px 14px;font-size:13px;border-radius:10px}
+.reviews-summary-line{text-align:center;margin:0 auto 20px;color:#4a5568;font-size:16px}
+.reviews-summary-stars{color:#f6ad55;letter-spacing:2px}
+.reviews-summary-note{color:#a0aec0;font-size:13px}
+.orders-summary-line{color:#4a5568;margin:0 0 14px;font-size:15px}
+body.dark-mode .orders-summary-line,body.dark-mode .reviews-summary-line{color:#a0aec0}
+.review-form{margin-top:14px;border-top:1px dashed #e2e8f0;padding-top:14px}
+.review-form-title{font-weight:800;margin-bottom:8px}
+.review-stars{display:flex;gap:4px;margin-bottom:10px}
+.star-btn{background:none;border:none;font-size:30px;line-height:1;cursor:pointer;color:#cbd5e0;padding:0 2px;transition:transform .15s ease}
+.star-btn.on{color:#f6ad55}
+.star-btn:hover{transform:scale(1.18)}
+.review-text{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14.5px;font-family:inherit;resize:vertical;margin-bottom:10px}
+.review-text:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.18)}
+.review-msg{margin-top:10px;font-size:14px;font-weight:600}
+.review-msg.ok{color:#276749}
+.review-msg.err{color:#c53030}
+.review-done{margin-top:14px;border-top:1px dashed #e2e8f0;padding-top:12px;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#2d3748}
+body.dark-mode .review-done{color:#e2e8f0}
+.stars-display{color:#cbd5e0;font-size:17px;letter-spacing:1px}
+.stars-display.on{color:#f6ad55}
+.admin-reviews-head{margin:30px 0 6px}
+.admin-review-card{background:#fff;border:1px solid #edf0f7;border-radius:16px;box-shadow:0 8px 24px rgba(26,16,60,.08);padding:16px 18px;margin-bottom:14px}
+body.dark-mode .admin-review-card{background:#1a202c;border-color:rgba(255,255,255,.09)}
+.admin-review-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.review-stars-display{color:#f6ad55;letter-spacing:2px}
+.admin-review-meta{color:#718096;font-size:13px;margin:6px 0}
+.admin-review-text{margin:0 0 12px;font-size:15px}
