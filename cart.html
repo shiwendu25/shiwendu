@@ -67,7 +67,14 @@
         <h1 style="text-align: center; font-size: 42px; margin-bottom: 12px;">
             🛒 Your <span class="gradient-text">Cart</span>
         </h1>
-        <p style="text-align: center; color: #718096; margin-bottom: 40px;">Review your order before checkout</p>
+        <p style="text-align: center; color: #718096; margin-bottom: 22px;">Review your order before checkout</p>
+        <div class="trust-bar">
+            <span>🔒 100% Secure Payment</span>
+            <span>⚡ Instant Delivery on WhatsApp</span>
+            <span>⭐ 4.9/5 Rated</span>
+            <span>👥 500+ Happy Customers</span>
+            <span>🛡️ Order ID on Every Purchase</span>
+        </div>
         
         <div id="cartContainer"></div>
     </div>
@@ -179,10 +186,14 @@ function renderCart() {
                     </div>
                     
                     <div class="coupon-section">
-                        <input type="text" id="couponInput" placeholder="Enter coupon code">
-                        <button onclick="applyCoupon()">Apply</button>
+                        <div class="coupon-title">🎟 Have a coupon? Apply it here for extra discount</div>
+                        <div class="coupon-row">
+                            <input type="text" id="couponInput" placeholder="Enter coupon code (e.g. FLASH20)" value="${appliedCoupon ? appliedCoupon.code : ''}">
+                            <button onclick="applyCoupon()">Apply</button>
+                        </div>
+                        <div id="couponMessage"></div>
+                        <div class="available-coupons"><strong>🎟 Available coupons:</strong><br>${couponsHTML}</div>
                     </div>
-                    <div id="couponMessage"></div>
                     
                     ${appliedCoupon ? `
                         <div class="summary-row">

@@ -488,6 +488,10 @@ function updateCartBadge() {
 // COUPON SYSTEM
 // ============================================
 let appliedCoupon = null;
+try {
+    const savedCoupon = JSON.parse(localStorage.getItem('ssAppliedCoupon') || 'null');
+    if (savedCoupon && COUPONS[savedCoupon.code]) appliedCoupon = savedCoupon;
+} catch (e) { /* ignore */ }
 
 function applyCoupon() {
     const input = document.getElementById('couponInput');
@@ -522,9 +526,10 @@ function applyCoupon() {
     }
     
     appliedCoupon = { code, ...coupon };
+    try { localStorage.setItem('ssAppliedCoupon', JSON.stringify(appliedCoupon)); } catch (e) {}
     document.getElementById('couponMessage').innerHTML = 
         `<div class="coupon-success">✅ Coupon applied! ${coupon.description}</div>`;
-    renderCart();
+    if (typeof renderCart === 'function') renderCart();
 }
 
 // ============================================

@@ -347,6 +347,113 @@ window.Auth = (function () {
         }
     };
 
+    // ---------- Instant Login / Register popup ----------
+    // Shown on the current page (cart/payment/tools) so users sign in
+    // without leaving their order. Resolves with the user, or null on close.
+    let authModalEl = null;
+    let authModalResolve = null;
+    let authModalPromise = null;
+    function showLoginModal() {
+        if (authModalPromise) return authModalPromise;
+        const el = buildAuthModal();
+        document.body.classList.add("ss-auth-open");
+        el.style.display = "flex";
+        const emailInput = el.querySelector(".ss-auth-email");
+        if (emailInput) setTimeout(function () { try { emailInput.focus(); } catch (e) {} }, 60);
+        authModalPromise = new Promise(function (resolve) { authModalResolve = resolve; });
+        return authModalPromise;
+    }
+    function closeAuthModal(user) {
+        if (authModalEl) authModalEl.style.display = "none";
+        document.body.classList.remove("ss-auth-open");
+        const resolve = authModalResolve;
+        authModalResolve = null;
+        authModalPromise = null;
+        if (resolve) resolve(user || null);
+    }
+    function buildAuthModal() {
+        if (authModalEl) return authModalEl;
+        const wrap = document.createElement("div");
+        wrap.className = "ss-auth-overlay";
+        wrap.style.display = "none";
+        wrap.innerHTML =
+            '<div class="ss-auth-modal" role="dialog" aria-modal="true">' +
+              '<button type="button" class="ss-auth-close" aria-label="Close">&times;</button>' +
+              '<div class="ss-auth-head"><div class="ss-auth-logo">SS</div>' +
+                '<h3>Login to SS Tools Hub</h3>' +
+                '<p>Login or create your account to continue instantly</p></div>' +
+              '<div class="ss-auth-tabs">' +
+                '<button type="button" class="ss-auth-tab active" data-mode="login">Login</button>' +
+                '<button type="button" class="ss-auth-tab" data-mode="register">Create Account</button>' +
+              '</div>' +
+              '<div class="ss-auth-error" style="display:none;"></div>' +
+              '<form class="ss-auth-form" novalidate>' +
+                '<div class="ss-auth-field ss-auth-name-row" style="display:none;">' +
+                  '<label>Full Name</label><input type="text" class="ss-auth-name" placeholder="Your full name" autocomplete="name"></div>' +
+                '<div class="ss-auth-field"><label>Email</label>' +
+                  '<input type="email" class="ss-auth-email" placeholder="you@example.com" autocomplete="email" required></div>' +
+                '<div class="ss-auth-field"><label>Password</label>' +
+                  '<input type="password" class="ss-auth-password" placeholder="Your password" autocomplete="current-password" required></div>' +
+                (configured() ? "" : '<div class="ss-auth-demo-note">Demo mode: accounts save on this device only.</div>') +
+                '<button type="submit" class="ss-auth-submit">Login</button>' +
+              '</form>' +
+              '<div class="ss-auth-altswitch">New here? <a href="#" class="ss-auth-switchlink">Create an account</a></div>' +
+            '</div>';
+        document.body.appendChild(wrap);
+        authModalEl = wrap;
+        let mode = "login";
+        const nameRow = wrap.querySelector(".ss-auth-name-row");
+        const submitBtn = wrap.querySelector(".ss-auth-submit");
+        const errorBox = wrap.querySelector(".ss-auth-error");
+        const title = wrap.querySelector(".ss-auth-head h3");
+        const switchLink = wrap.querySelector(".ss-auth-switchlink");
+        function setMode(m) {
+            mode = m;
+            wrap.querySelectorAll(".ss-auth-tab").forEach(function (t) {
+                t.classList.toggle("active", t.getAttribute("data-mode") === m);
+            });
+            nameRow.style.display = m === "register" ? "" : "none";
+            submitBtn.textContent = m === "register" ? "Create Account" : "Login";
+            title.textContent = m === "register" ? "Create your account" : "Login to SS Tools Hub";
+            switchLink.textContent = m === "register" ? "Already have an account? Login" : "Create an account";
+            errorBox.style.display = "none";
+        }
+        wrap.querySelectorAll(".ss-auth-tab").forEach(function (t) {
+            t.addEventListener("click", function () { setMode(t.getAttribute("data-mode")); });
+        });
+        switchLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            setMode(mode === "login" ? "register" : "login");
+        });
+        wrap.querySelector(".ss-auth-close").addEventListener("click", function () { closeAuthModal(null); });
+        wrap.addEventListener("click", function (e) { if (e.target === wrap) closeAuthModal(null); });
+        wrap.querySelector(".ss-auth-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const email = wrap.querySelector(".ss-auth-email").value;
+            const password = wrap.querySelector(".ss-auth-password").value;
+            const name = wrap.querySelector(".ss-auth-name").value;
+            errorBox.style.display = "none";
+            submitBtn.disabled = true;
+            const original = submitBtn.textContent;
+            submitBtn.textContent = "Please wait...";
+            let attempt;
+            try {
+                attempt = mode === "register" ? backend().register(name, email, password) : backend().login(email, password);
+            } catch (err) { attempt = Promise.reject(err); }
+            attempt.then(function (user) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = original;
+                closeAuthModal(user);
+            }).catch(function (err) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = original;
+                errorBox.textContent = err.message || "Something went wrong. Please try again.";
+                errorBox.style.display = "block";
+            });
+        });
+        return wrap;
+    }
+
     function backend() { return configured() ? cloud : demo; }
 
     // ==================================================
@@ -414,13 +521,13 @@ window.Auth = (function () {
             });
         },
 
-        // Redirects to login page if not signed in. Returns the user or null.
+        // If not signed in, instantly shows the Login/Register popup on the
+        // current page (no redirect). Resolves with the user, or null if the
+        // popup was closed — callers abort their action when null.
         requireLogin: function (nextPage) {
             return backend().currentUser().then(function (u) {
                 if (u) return u;
-                const next = nextPage || ((location.pathname.split("/").pop() || "index.html") + location.search);
-                location.href = "login.html?next=" + encodeURIComponent(next);
-                return null;
+                return showLoginModal(nextPage);
             });
         },
 
