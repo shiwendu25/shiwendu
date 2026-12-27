@@ -16,10 +16,10 @@ Step 4 and I will paste them into the code and deploy for you.**
 |---|---|
 | Admin page | `sstoolshub.in/admin.html` |
 | Admin email | `shiwendu@zohomail.in` |
-| Admin password | In `auth.js` → `ADMIN_DEMO_PASSWORD` |
+| Admin password | **Your Firebase password from Step 2** (never stored in code) |
 
 In demo mode the panel only shows orders placed **on that device**.
-After Firebase setup, login with the admin password **you create in Step 2**.
+The old demo-mode password was removed from the code when cloud mode went live — always login with your Step 2 Firebase password.
 
 ---
 

@@ -22,11 +22,9 @@ const FIREBASE_CONFIG = {
 // ---------- ADMIN ACCOUNTS (emails allowed into admin.html) ----------
 const ADMIN_EMAILS = ["shiwendu@zohomail.in"];
 
-// Demo-mode admin password: works ONLY while Firebase is not configured yet
-// (accounts then live in each visitor's own browser). Change it any time —
-// the new password takes effect on next login. In cloud mode this constant
-// is ignored; the real admin password is the one set in Firebase Authentication.
-const ADMIN_DEMO_PASSWORD = "TKJQ2bC4BRLVCXcT";
+// NOTE: no admin password lives in this file. Admin sign-in uses the real
+// Firebase Authentication account for the ADMIN_EMAILS address above
+// (created in Firebase console — see FIREBASE_SETUP.md Step 2).
 
 // ---------- Firebase SDK (loaded only in cloud mode) ----------
 const FIREBASE_SDK_URLS = [
@@ -154,28 +152,6 @@ window.Auth = (function () {
     // ==================================================
     // DEMO BACKEND (localStorage - per device)
     // ==================================================
-    // Pre-created admin account for demo mode, so the site owner can sign in
-    // to admin.html immediately (no register step). Runs once per page load
-    // and keeps the stored hash in sync with ADMIN_DEMO_PASSWORD. If the
-    // admin email was registered manually before, that account is left alone.
-    let demoAdminReady = null;
-    function ensureDemoAdmin() {
-        if (demoAdminReady) return demoAdminReady;
-        const adminEmail = String(ADMIN_EMAILS[0] || "").toLowerCase();
-        demoAdminReady = hashPassword(adminEmail, ADMIN_DEMO_PASSWORD).then(function (hash) {
-            const users = storeGet("ssUsers", []);
-            const existing = users.find(u => u.email === adminEmail);
-            if (!existing) {
-                users.push({ uid: "local-admin", name: "Shiwendu", email: adminEmail, hash: hash, builtin: true, createdAtMs: Date.now() });
-                storeSet("ssUsers", users);
-            } else if (existing.builtin && existing.hash !== hash) {
-                existing.hash = hash;
-                storeSet("ssUsers", users);
-            }
-        }).catch(function () { /* storage unavailable: demo admin unavailable */ });
-        return demoAdminReady;
-    }
-
     const demo = {
         register: function (name, email, password) {
             email = validate(name, email, password, true);
@@ -306,10 +282,6 @@ window.Auth = (function () {
 
     function backend() { return configured() ? cloud : demo; }
 
-    function demoReady() {
-        return configured() ? Promise.resolve() : ensureDemoAdmin();
-    }
-
     // ==================================================
     // PUBLIC API
     // ==================================================
@@ -322,12 +294,25 @@ window.Auth = (function () {
         // validate() throws synchronously on bad input — convert to a rejected
         // promise so page .then().catch() chains always receive the error.
         register: function (name, email, password) {
-            try { return demoReady().then(function () { return backend().register(name, email, password); }); }
+            try { return backend().register(name, email, password); }
             catch (e) { return Promise.reject(e); }
         },
         login: function (email, password) {
-            try { return demoReady().then(function () { return backend().login(email, password); }); }
+            try { return backend().login(email, password); }
             catch (e) { return Promise.reject(e); }
+        },
+        // Sends a Firebase password-reset email (cloud mode only).
+        resetPassword: function (email) {
+            try {
+                if (!configured())
+                    return Promise.reject(friendlyError("auth/demo-mode", "Password reset by email is not available in demo mode. Contact the site owner to reset your password."));
+                email = String(email || "").trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+                    return Promise.reject(friendlyError("auth/invalid-email"));
+                return loadSdk().then(function (fb) { return fb.auth().sendPasswordResetEmail(email); })
+                    .then(function () { return true; })
+                    .catch(function (e) { throw friendlyError(e.code, e.message); });
+            } catch (e) { return Promise.reject(e); }
         },
         logout: function () { return backend().logout(); },
         currentUser: function () { return backend().currentUser(); },
