@@ -65,7 +65,8 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.to == 'shiwendu@zohomail.in';
       allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
     }
@@ -138,3 +139,28 @@ this site will ever use.
 | Admin panel says no access | Login email must be exactly `shiwendu@zohomail.in` (the one in Step 2 + `ADMIN_EMAILS`) |
 | Admin sees no orders, customer sees theirs | Rules not published, or you're logged in as a normal user |
 | Forgot admin password | Console → **Authentication → Users → ⋮ → Set password** / reset link |
+
+---
+
+## 📧 Email alerts on new orders (optional add-on)
+
+Every cloud order doc now carries `to` / `subject` / `text` fields. Install
+Firebase's **"Trigger Email from Firestore"** extension to turn those into an
+instant email to the admin:
+
+1. Upgrade the project to the **Blaze** plan (Extensions/Functions need it;
+   free quotas normally keep cost at ₹0 — set a budget alert in Google Cloud
+   Billing to be safe).
+2. Create a Gmail **App Password** (Google Account → Security → 2-Step
+   Verification → App passwords). Keep it secret — it goes only into the
+   extension config in Firebase console, never in code or chat.
+3. Firebase console → **Extensions** → **Explore** → *Trigger Email from
+   Firestore* → Install with:
+   - Collection path: `orders`
+   - SMTP connection URI: `smtps://<your-gmail>@gmail.com:<APP_PASSWORD>@smtp.gmail.com:465`
+   - Default FROM: your Gmail address
+   - Field names: leave defaults (`to`, `subject`, `text`)
+4. Re-publish the rules above (Step 3) so the `to` field is locked to the
+   admin email — this prevents the extension being abused to mail others.
+5. Place a test order: the alert email should arrive within a minute, and the
+   order doc gains a `delivery` status field (normal).
