@@ -189,3 +189,4 @@ document.addEventListener('DOMContentLoaded', function () {
     staggerGrid(document.getElementById('toolsGrid'));
     staggerGrid(document.getElementById('homeToolsGrid'));
 });
+

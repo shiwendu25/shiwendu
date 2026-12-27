@@ -3970,3 +3970,43 @@ body.dark-mode .admin-review-card{background:#1a202c;border-color:rgba(255,255,2
 .review-stars-display{color:#f6ad55;letter-spacing:2px}
 .admin-review-meta{color:#718096;font-size:13px;margin:6px 0}
 .admin-review-text{margin:0 0 12px;font-size:15px}
+
+/* ================= Graphics upgrade: hero product shot, How-it-works, FAQ, mobile CTA ================= */
+.stat-number{font-variant-numeric:tabular-nums}
+.hero-mockup{position:absolute;top:34px;left:22px;right:22px;border-radius:20px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.7);box-shadow:0 34px 80px rgba(26,16,60,.32);z-index:1}
+.mockup-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#2d3748}
+.mock-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.mock-dot.r{background:#f87171}
+.mock-dot.y{background:#fbbf24}
+.mock-dot.g{background:#34d399}
+.mockup-url{margin-left:8px;font-size:12.5px;color:#cbd5e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-mockup img{width:100%;height:auto;display:block}
+.hero-visual .floating-card{z-index:2}
+.how-card{position:relative;text-align:left}
+.how-step{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:var(--gradient);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(102,126,234,.35)}
+.faq-list{max-width:840px;margin:0 auto}
+.faq-item{background:#fff;border:1px solid #edf0f7;border-radius:16px;box-shadow:0 8px 24px rgba(26,16,60,.07);margin-bottom:12px;overflow:hidden}
+.faq-item summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;font-weight:700;font-size:16px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-chev{color:#667eea;transition:transform .25s ease;flex:0 0 auto}
+.faq-item[open] .faq-chev{transform:rotate(180deg)}
+.faq-body{padding:0 20px 18px;color:#4a5568;font-size:15px;line-height:1.65}
+.faq-body a{color:#667eea;font-weight:600}
+body.dark-mode .faq-item{background:#1a202c;border-color:rgba(255,255,255,.09)}
+body.dark-mode .faq-body{color:#a0aec0}
+.mobile-cta-bar{display:none}
+@media (max-width: 968px) {
+    .hero-visual{display:block;height:auto;margin-top:6px}
+    .hero-mockup{position:relative;top:auto;left:auto;right:auto;margin:0 2px}
+    .hero-circle{display:none}
+    .hero-visual .floating-card{display:none}
+}
+@media (max-width: 768px) {
+    .mobile-cta-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:999;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #edf0f7;box-shadow:0 -8px 24px rgba(26,16,60,.10)}
+    body.dark-mode .mobile-cta-bar{background:rgba(26,32,44,.95);border-top-color:rgba(255,255,255,.10)}
+    .mobile-cta-bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:13px;font-weight:800;font-size:15px;text-decoration:none;color:#fff}
+    .mcta-primary{background:linear-gradient(135deg,#667eea,#764ba2)}
+    .mcta-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+    body{padding-bottom:74px}
+    .whatsapp-float{bottom:96px}
+}
