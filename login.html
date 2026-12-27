@@ -95,6 +95,9 @@
                     <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
                     <input type="password" id="loginPassword" placeholder="Your password" autocomplete="current-password" required>
                 </div>
+                <div class="auth-forgot">
+                    <a href="#" id="forgotLink">Forgot password?</a>
+                </div>
                 <button type="submit" class="btn btn-primary btn-large auth-submit" id="loginBtn">
                     <i class="fas fa-sign-in-alt"></i> Login
                 </button>
@@ -209,6 +212,16 @@ window.addEventListener('scroll', () => {
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
         });
+    });
+
+    document.getElementById('forgotLink').addEventListener('click', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        if (!email) { showError('Type your email above first, then click Forgot password.'); return; }
+        errorBox.style.display = 'none';
+        Auth.resetPassword(email).then(function () {
+            showError('✅ Password reset email sent! Check your inbox and spam folder to set a new password.');
+        }).catch(function (err) { showError(err.message); });
     });
 })();
 </script>
